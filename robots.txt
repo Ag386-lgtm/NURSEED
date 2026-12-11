@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ag386-lgtm.github.io/NURSEED/sitemap.xml
