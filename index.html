@@ -10,48 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyCoDLpvPnJ58aL8-pHwHtMBMgRdZY6NVgU",
-            authDomain: "nurseed-c2aa4.firebaseapp.com",
-            projectId: "nurseed-c2aa4",
-            storageBucket: "nurseed-c2aa4.firebasestorage.app",
-            messagingSenderId: "593899467317",
-            appId: "1:593899467317:web:ee5a1e029f0afeee70b77c"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-
-        // توليد بريد وهمي من الاسم الثلاثي
-        window.generateFakeEmail = function(fullName) {
-            const cleanName = fullName.trim().replace(/\s+/g, '_').toLowerCase();
-            return cleanName + "@nurseed.com";
-        }
-
-        window.getUserFromFirebase = async function(fakeEmail) {
-            try {
-                const safeEmail = fakeEmail.replace(/\./g, '_').replace(/@/g, '_at_');
-                const docRef = doc(db, "nurseed_accounts", safeEmail);
-                const docSnap = await getDoc(docRef);
-                return docSnap.exists() ? docSnap.data() : null;
-            } catch (e) { console.error(e); return null; }
-        }
-
-        window.saveUserToFirebase = async function(userData) {
-            try {
-                const safeEmail = userData.email.replace(/\./g, '_').replace(/@/g, '_at_');
-                const docRef = doc(db, "nurseed_accounts", safeEmail);
-                await setDoc(docRef, userData, { merge: true });
-            } catch (error) { console.error(error); }
-        }
-    </script>
-
     <style>
-        /* تنسيق إضافي لجعل الصفحة أوضح */
         .how-it-works {
             background: #fff3e0;
             border-right: 5px solid #ff9800;
@@ -88,7 +47,6 @@
         <div class="landing-content">
             <h2>أهلاً بك! ابدأ رحلتك التعليمية الآن</h2>
 
-            <!-- شرح مبسط للمبتدئين -->
             <div class="how-it-works">
                 <h3><i class="fas fa-info-circle"></i> كيف تعمل المنصة؟</h3>
                 <ul>
@@ -128,15 +86,20 @@
         </div>
     </div>
 
-    <script>
+    <script type="module">
+        import { generateFakeEmail, getUserFromFirebase, saveUserToFirebase } from './firebase-config.js';
+
+        // تعريف الدوال على window لاستخدامها في script.js
+        window.saveUserToFirebase = saveUserToFirebase;
+        window.getUserFromFirebase = getUserFromFirebase;
+
         window.onload = function() {
             if (localStorage.getItem('currentEmail')) {
                 window.location.href = "welcome.html";
-                return;
             }
         };
 
-        async function loginOrRegister() {
+        window.loginOrRegister = async function() {
             const fullName = document.getElementById('fullNameInput').value.trim();
             const role = document.getElementById('userRoleInput').value;
             
@@ -149,11 +112,11 @@
                 return;
             }
 
-            const fakeEmail = window.generateFakeEmail(fullName);
-            const existingUser = await window.getUserFromFirebase(fakeEmail);
+            const fakeEmail = generateFakeEmail(fullName);
+            const existingUser = await getUserFromFirebase(fakeEmail);
 
             if (existingUser) {
-                // مستخدم قديم: نستعيد بياناته
+                // مستخدم قديم: استعادة البيانات
                 localStorage.setItem('userFullName', existingUser.fullName); 
                 localStorage.setItem('userRole', existingUser.role);
                 localStorage.setItem('currentEmail', fakeEmail);
@@ -167,13 +130,21 @@
 
                 window.location.href = "welcome.html";
             } else {
-                // مستخدم جديد: إنشاء حساب تلقائياً
+                // مستخدم جديد: حفظ بياناته فوراً
                 const newUser = { 
-                    fullName: fullName, role: role, email: fakeEmail, password: "1234", 
-                    date: new Date().toISOString(), surveyDone: 'false', surveyAnswers: {},
-                    preTests: {}, postTests: {}, pmos_completed: [], attitudeDone: 'false'
+                    fullName: fullName, 
+                    role: role, 
+                    email: fakeEmail, 
+                    password: "1234", 
+                    date: new Date().toISOString(), 
+                    surveyDone: 'false', 
+                    surveyAnswers: {},
+                    preTests: {}, 
+                    postTests: {}, 
+                    pmos_completed: [], 
+                    attitudeDone: 'false'
                 };
-                await window.saveUserToFirebase(newUser);
+                await saveUserToFirebase(newUser);
 
                 localStorage.setItem('userFullName', fullName);
                 localStorage.setItem('userRole', role);
@@ -187,7 +158,7 @@
 
                 window.location.href = "welcome.html";
             }
-        }
+        };
     </script>
 </body>
 </html>
