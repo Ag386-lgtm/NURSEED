@@ -48,7 +48,6 @@
                     <input type="text" id="fullNameInput" placeholder="مثال: زينب قيصر صالح">
                 </div>
 
-                <!-- تمت إزالة onclick وربطه من الجافاسكربت -->
                 <button id="enterBtn" class="main-btn big-enter-btn">
                     <i class="fas fa-sign-in-alt"></i> دخول إلى المنصة
                 </button>
@@ -72,15 +71,11 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        // تحويل الاسم الثلاثي إلى معرف آمن (ID)
         function nameToId(fullName) {
             return fullName.trim().replace(/\s+/g, '_').toLowerCase();
         }
 
-        // إذا كان المستخدم مسجل دخول مسبقاً، انتقل مباشرة
-        if (localStorage.getItem('userName')) {
-            window.location.href = "welcome.html";
-        }
+        // لا يوجد انتقال تلقائي هنا (لمنع التردد)
 
         async function loginOrRegister() {
             const fullName = document.getElementById('fullNameInput').value.trim();
@@ -100,7 +95,6 @@
                 const docSnap = await getDoc(docRef);
 
                 if (docSnap.exists()) {
-                    // مستخدم قديم: استعادة النتائج
                     const data = docSnap.data();
                     localStorage.setItem('userFullName', data.fullName || fullName);
                     localStorage.setItem('userName', data.fullName || fullName);
@@ -112,7 +106,6 @@
                     if (data.attitudeDone) localStorage.setItem('attitudeDone', data.attitudeDone);
                     if (data.attitudeAnswers) localStorage.setItem('attitudeAnswers', JSON.stringify(data.attitudeAnswers));
                 } else {
-                    // مستخدم جديد: حفظ الاسم فقط في Firebase
                     await setDoc(docRef, {
                         fullName: fullName,
                         createdAt: new Date().toISOString(),
@@ -130,13 +123,12 @@
                 window.location.href = "welcome.html";
             } catch (error) {
                 console.error("خطأ Firebase:", error);
-                alert("حدث خطأ أثناء الاتصال بقاعدة البيانات. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.\n" + error.message);
+                alert("حدث خطأ أثناء الاتصال بقاعدة البيانات. تأكد من قواعد Firestore.\n" + error.message);
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> دخول إلى المنصة';
             }
         }
 
-        // ربط الزر بالدالة بعد تحميل الصفحة
         document.getElementById('enterBtn').addEventListener('click', loginOrRegister);
     </script>
 </body>
