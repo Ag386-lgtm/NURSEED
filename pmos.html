@@ -4,15 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PMOS - NURSEED</title>
+    <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="style_v2.css">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://www.youtube.com/iframe_api"></script>
-
-    <script type="module">
-        import { saveToFirebase } from './firebase-config.js';
-        window.saveToFirebase = saveToFirebase;
-    </script>
 
     <style>
         .header-logos {
@@ -52,6 +48,7 @@
             <a href="results.html"><i class="fas fa-chart-bar"></i> نتائجي</a>
             <a href="certificates.html"><i class="fas fa-certificate"></i> شهاداتي</a>
             <a href="welcome.html#contact"><i class="fas fa-envelope"></i> تواصل معنا</a>
+            <a href="#" onclick="logout()" style="color: #ff5252; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
         </nav>
     </aside>
 
@@ -98,9 +95,7 @@
             <button class="main-btn" onclick="submitSurvey()" style="margin-top: 20px;">إرسال الاستبيان وفتح الوحدات</button>
         </div>
 
-        <main class="units-grid" id="unitsGrid" style="display: none;">
-            <!-- سيتم تعبئة الوحدات هنا -->
-        </main>
+        <main class="units-grid" id="unitsGrid" style="display: none;"></main>
     </main>
 
     <div id="unitPopup" class="modal-overlay">
@@ -140,6 +135,7 @@
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <!-- ✅ مهم جداً: يجب أن يكون type="module" -->
+    <script type="module" src="script.js"></script>
 </body>
 </html>
