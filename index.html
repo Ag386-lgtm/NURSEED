@@ -11,28 +11,13 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
-        .how-it-works {
-            background: #fff3e0;
-            border-right: 5px solid #ff9800;
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 25px;
-            text-align: right;
-            font-size: 0.95em;
-            color: #5d4037;
-        }
+        .how-it-works { background: #fff3e0; border-right: 5px solid #ff9800; padding: 15px; border-radius: 10px; margin-bottom: 25px; text-align: right; font-size: 0.95em; color: #5d4037; }
         .how-it-works h3 { color: #e65100; margin-bottom: 10px; }
         .how-it-works ul { padding-right: 20px; margin-bottom: 10px; }
         .how-it-works li { margin-bottom: 5px; }
         .input-group { text-align: right; }
         .input-group label { display: block; margin-bottom: 5px; font-weight: 600; color: var(--primary); }
-        .big-enter-btn {
-            background: linear-gradient(135deg, #6a1b9a, #ab47bc);
-            font-size: 1.3em;
-            padding: 18px;
-            margin-top: 10px;
-            letter-spacing: 0.5px;
-        }
+        .big-enter-btn { background: linear-gradient(135deg, #6a1b9a, #ab47bc); font-size: 1.3em; padding: 18px; margin-top: 10px; letter-spacing: 0.5px; }
         .big-enter-btn i { margin-left: 8px; }
     </style>
 </head>
@@ -50,7 +35,7 @@
             <div class="how-it-works">
                 <h3><i class="fas fa-info-circle"></i> كيف تعمل المنصة؟</h3>
                 <ul>
-                    <li>اكتب <strong>اسمك الثلاثي</strong> واختر صفتك.</li>
+                    <li>اكتب <strong>اسمك الثلاثي</strong>.</li>
                     <li>اضغط زر <strong>"دخول إلى المنصة"</strong>.</li>
                     <li>ستنتقل مباشرة إلى المحتوى التعليمي، وتُحفظ نتائجك تلقائياً باسمك.</li>
                     <li>لا تحتاج إلى بريد إلكتروني أو كلمة مرور.</li>
@@ -62,22 +47,6 @@
                     <label for="fullNameInput">الاسم الثلاثي</label>
                     <input type="text" id="fullNameInput" placeholder="مثال: زينب قيصر صالح">
                 </div>
-                
-                <div class="input-group">
-                    <label for="userRoleInput">الصفة الحالية</label>
-                    <select id="userRoleInput">
-                        <option value="" disabled selected>اختر الصفة...</option>
-                        <option value="طالب جامعي">طالب جامعي</option>
-                        <option value="طالبة جامعية">طالبة جامعية</option>
-                        <option value="خريج جامعي">خريج جامعي</option>
-                        <option value="خريجة جامعية">خريجة جامعية</option>
-                        <option value="موظف">موظف</option>
-                        <option value="موظفة">موظفة</option>
-                        <option value="باحث أكاديمي">باحث أكاديمي</option>
-                        <option value="باحثة أكاديمية">باحثة أكاديمية</option>
-                        <option value="أخرى">أخرى</option>
-                    </select>
-                </div>
 
                 <button class="main-btn big-enter-btn" onclick="loginOrRegister()">
                     <i class="fas fa-sign-in-alt"></i> دخول إلى المنصة
@@ -87,77 +56,66 @@
     </div>
 
     <script type="module">
-        import { generateFakeEmail, getUserFromFirebase, saveUserToFirebase } from './firebase-config.js';
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        // تعريف الدوال على window لاستخدامها في script.js
-        window.saveUserToFirebase = saveUserToFirebase;
-        window.getUserFromFirebase = getUserFromFirebase;
+        const firebaseConfig = {
+            apiKey: "AIzaSyCoDLpvPnJ58aL8-pHwHtMBMgRdZY6NVgU",
+            authDomain: "nurseed-c2aa4.firebaseapp.com",
+            projectId: "nurseed-c2aa4",
+            storageBucket: "nurseed-c2aa4.firebasestorage.app",
+            messagingSenderId: "593899467317",
+            appId: "1:593899467317:web:ee5a1e029f0afeee70b77c"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // تحويل الاسم الثلاثي إلى معرف آمن (ID)
+        function nameToId(fullName) {
+            return fullName.trim().replace(/\s+/g, '_').toLowerCase();
+        }
 
         window.onload = function() {
-            if (localStorage.getItem('currentEmail')) {
+            if (localStorage.getItem('userName')) {
                 window.location.href = "welcome.html";
             }
         };
 
         window.loginOrRegister = async function() {
             const fullName = document.getElementById('fullNameInput').value.trim();
-            const role = document.getElementById('userRoleInput').value;
             
             if (fullName === "" || fullName.split(' ').length < 3) {
-                alert("الرجاء إدخال الاسم الثلاثي كاملاً (الاسم الأول، الأب، الجد)!");
-                return;
-            }
-            if (role === "") {
-                alert("الرجاء اختيار الصفة الحالية!");
+                alert("الرجاء إدخال الاسم الثلاثي كاملاً!");
                 return;
             }
 
-            const fakeEmail = generateFakeEmail(fullName);
-            const existingUser = await getUserFromFirebase(fakeEmail);
+            const userId = nameToId(fullName);
+            const docRef = doc(db, "nurseed_accounts", userId);
+            const docSnap = await getDoc(docRef);
 
-            if (existingUser) {
-                // مستخدم قديم: استعادة البيانات
-                localStorage.setItem('userFullName', existingUser.fullName); 
-                localStorage.setItem('userRole', existingUser.role);
-                localStorage.setItem('currentEmail', fakeEmail);
-                
-                if (existingUser.surveyDone) localStorage.setItem('surveyDone', existingUser.surveyDone);
-                if (existingUser.surveyAnswers) localStorage.setItem('surveyAnswers', JSON.stringify(existingUser.surveyAnswers));
-                if (existingUser.preTests) localStorage.setItem('preTests', JSON.stringify(existingUser.preTests));
-                if (existingUser.postTests) localStorage.setItem('postTests', JSON.stringify(existingUser.postTests));
-                if (existingUser.pmos_completed) localStorage.setItem('pmos_completed', JSON.stringify(existingUser.pmos_completed));
-                if (existingUser.attitudeDone) localStorage.setItem('attitudeDone', existingUser.attitudeDone);
-
-                window.location.href = "welcome.html";
+            if (docSnap.exists()) {
+                // مستخدم قديم: استعادة النتائج
+                const data = docSnap.data();
+                localStorage.setItem('userFullName', data.fullName);
+                localStorage.setItem('userName', data.fullName);
+                if (data.surveyDone) localStorage.setItem('surveyDone', data.surveyDone);
+                if (data.surveyAnswers) localStorage.setItem('surveyAnswers', JSON.stringify(data.surveyAnswers));
+                if (data.preTests) localStorage.setItem('preTests', JSON.stringify(data.preTests));
+                if (data.postTests) localStorage.setItem('postTests', JSON.stringify(data.postTests));
+                if (data.pmos_completed) localStorage.setItem('pmos_completed', JSON.stringify(data.pmos_completed));
+                if (data.attitudeDone) localStorage.setItem('attitudeDone', data.attitudeDone);
             } else {
-                // مستخدم جديد: حفظ بياناته فوراً
-                const newUser = { 
-                    fullName: fullName, 
-                    role: role, 
-                    email: fakeEmail, 
-                    password: "1234", 
-                    date: new Date().toISOString(), 
-                    surveyDone: 'false', 
-                    surveyAnswers: {},
-                    preTests: {}, 
-                    postTests: {}, 
-                    pmos_completed: [], 
-                    attitudeDone: 'false'
-                };
-                await saveUserToFirebase(newUser);
-
+                // مستخدم جديد: حفظ الاسم فقط في Firebase
+                await setDoc(docRef, {
+                    fullName: fullName,
+                    createdAt: new Date().toISOString()
+                });
                 localStorage.setItem('userFullName', fullName);
-                localStorage.setItem('userRole', role);
-                localStorage.setItem('currentEmail', fakeEmail);
-                localStorage.setItem('surveyDone', 'false');
-                localStorage.setItem('surveyAnswers', '{}');
-                localStorage.setItem('preTests', '{}');
-                localStorage.setItem('postTests', '{}');
-                localStorage.setItem('pmos_completed', '[]');
-                localStorage.setItem('attitudeDone', 'false');
-
-                window.location.href = "welcome.html";
+                localStorage.setItem('userName', fullName);
             }
+
+            window.location.href = "welcome.html";
         };
     </script>
 </body>
