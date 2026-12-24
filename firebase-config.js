@@ -1,6 +1,13 @@
 // firebase-config.js
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { 
+    getFirestore, 
+    collection, 
+    addDoc, 
+    doc, 
+    getDoc, 
+    setDoc 
+} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyCoDLpvPnJ58aL8-pHwHtMBMgRdZY6NVgU",
@@ -14,12 +21,43 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// تصدير دالة الحفظ لاستخدامها في الملفات الأخرى
+// دالة توليد البريد الوهمي من الاسم الثلاثي
+export function generateFakeEmail(fullName) {
+    const cleanName = fullName.trim().replace(/\s+/g, '_').toLowerCase();
+    return cleanName + "@nurseed.com";
+}
+
+// جلب بيانات مستخدم
+export async function getUserFromFirebase(fakeEmail) {
+    try {
+        const safeEmail = fakeEmail.replace(/\./g, '_').replace(/@/g, '_at_');
+        const docRef = doc(db, "nurseed_accounts", safeEmail);
+        const docSnap = await getDoc(docRef);
+        return docSnap.exists() ? docSnap.data() : null;
+    } catch (e) {
+        console.error("خطأ في جلب البيانات:", e);
+        return null;
+    }
+}
+
+// حفظ أو تحديث بيانات مستخدم
+export async function saveUserToFirebase(userData) {
+    try {
+        const safeEmail = userData.email.replace(/\./g, '_').replace(/@/g, '_at_');
+        const docRef = doc(db, "nurseed_accounts", safeEmail);
+        await setDoc(docRef, userData, { merge: true });
+        console.log("✅ تم حفظ/تحديث بيانات المستخدم في Firebase:", userData.email);
+    } catch (error) {
+        console.error("❌ خطأ في حفظ بيانات المستخدم:", error);
+    }
+}
+
+// تسجيل الأحداث (استبيانات، اختبارات) في سجل منفصل
 export async function saveToFirebase(data) {
     try {
         await addDoc(collection(db, "nurseed_data"), data);
-        console.log("✅ تم الحفظ في Firebase بنجاح:", data.action);
+        console.log("✅ تم الحفظ في سجل الأحداث بنجاح:", data.action);
     } catch (e) {
-        console.error("❌ خطأ في الحفظ في Firebase: ", e);
+        console.error("❌ خطأ في الحفظ في سجل الأحداث: ", e);
     }
 }
