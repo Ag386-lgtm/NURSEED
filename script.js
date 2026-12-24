@@ -1,4 +1,9 @@
+// ==========================================
 // إعدادات Firebase
+// ==========================================
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
 const firebaseConfig = {
     apiKey: "AIzaSyCoDLpvPnJ58aL8-pHwHtMBMgRdZY6NVgU",
     authDomain: "nurseed-c2aa4.firebaseapp.com",
@@ -8,13 +13,10 @@ const firebaseConfig = {
     appId: "1:593899467317:web:ee5a1e029f0afeee70b77c"
 };
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-const userName = localStorage.getItem('userName');
+const userName = localStorage.getItem('userName') || localStorage.getItem('userFullName');
 if (!userName) {
     window.location.href = "index.html";
 }
@@ -23,7 +25,6 @@ function nameToId(name) {
     return name.trim().replace(/\s+/g, '_').toLowerCase();
 }
 
-// دالة حفظ كل شيء في نفس مستند المستخدم
 async function saveUserDataToFirebase(extraData) {
     try {
         const userId = nameToId(userName);
@@ -33,13 +34,15 @@ async function saveUserDataToFirebase(extraData) {
             ...extraData,
             lastUpdate: new Date().toISOString()
         }, { merge: true });
-        console.log("✅ تم الحفظ في Firebase:", extraData);
+        console.log("✅ تم الحفظ في Firebase");
     } catch (e) {
         console.error("❌ خطأ Firebase:", e);
     }
 }
 
-// ===== الاستبيان =====
+// ==========================================
+// الاستبيان
+// ==========================================
 const surveyQuestions = [
     { q: "1. العمر (سنة):", type: "number" },
     { q: "2. المستوى التعليمي:", type: "select", options: ["غير متعلمة", "إعدادية أو أقل", "دبلوم", "بكالوريوس", "دراسات عليا"] },
@@ -68,7 +71,9 @@ const surveyQuestions = [
     { q: "25. هل تشعرين بوجود دعم نفسي وعاطفي من الأشخاص المحيطين بك؟", type: "select", options: ["نعم", "لا"] }
 ];
 
-// ===== الوحدات =====
+// ==========================================
+// الوحدات
+// ==========================================
 const unitsData = {
     1: {
         title: "المعرفة العامة بمتلازمة تكيس المبايض الأيضي (PMOS)",
@@ -208,7 +213,7 @@ function shareLink(pageUrl, titleText) {
 }
 
 window.onload = function() {
-    const name = localStorage.getItem('userFullName');
+    const name = localStorage.getItem('userFullName') || localStorage.getItem('userName');
     const greetingEl = document.getElementById('welcomeText');
     if (greetingEl && name) greetingEl.innerText = `مرحباً، ${name}`;
 
@@ -472,7 +477,7 @@ async function submitPostTest() {
 function showCertificatePopup() {
     const completed = JSON.parse(localStorage.getItem('pmos_completed')) || [];
     const postTests = JSON.parse(localStorage.getItem('postTests')) || {};
-    const name = localStorage.getItem('userFullName');
+    const name = localStorage.getItem('userFullName') || localStorage.getItem('userName');
     
     let totalScore = 0; let totalQuestions = 0;
     for (let i = 1; i <= 6; i++) { if (postTests[i]) { totalScore += postTests[i].score; totalQuestions += postTests[i].total; } }
