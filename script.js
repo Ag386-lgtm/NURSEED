@@ -16,7 +16,6 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// التحقق من وجود المستخدم
 const userName = localStorage.getItem('userName') || localStorage.getItem('userFullName');
 if (!userName) {
     window.location.href = "index.html";
@@ -38,12 +37,11 @@ async function saveUserDataToFirebase(extraData) {
         console.log("✅ تم الحفظ في Firebase");
     } catch (e) {
         console.error("❌ خطأ Firebase:", e);
-        throw e; // نرمي الخطأ ليظهر للمستخدم
     }
 }
 
 // ==========================================
-// 2. الاستبيان الديموغرافي
+// 2. الاستبيان
 // ==========================================
 const surveyQuestions = [
     { q: "1. العمر (سنة):", type: "number" },
@@ -204,31 +202,16 @@ let player = null;
 let isReviewing = false;
 
 // ==========================================
-// 5. دوال عامة (مربوطة بـ window)
+// 5. ربط الدوال بـ window (مهم جداً لأزرار HTML)
 // ==========================================
-window.toggleSidebar = function() { 
-    document.getElementById('sidebar').classList.toggle('active'); 
-};
-window.toggleDarkMode = function() { 
-    document.body.classList.toggle('dark-mode'); 
-};
-window.agreeCertificate = function() { 
-    localStorage.setItem('certificateAgreed', 'true'); 
-    alert("تم التسجيل! بالتوفيق في رحلتك التعليمية."); 
-};
-window.logout = function() { 
-    localStorage.clear(); 
-    window.location.href = "index.html"; 
-};
-
+window.toggleSidebar = function() { document.getElementById('sidebar').classList.toggle('active'); };
+window.toggleDarkMode = function() { document.body.classList.toggle('dark-mode'); };
+window.agreeCertificate = function() { localStorage.setItem('certificateAgreed', 'true'); alert("تم التسجيل! بالتوفيق في رحلتك التعليمية."); };
+window.logout = function() { localStorage.clear(); window.location.href = "index.html"; };
 window.shareLink = function(pageUrl, titleText) {
     const fullUrl = window.location.origin + window.location.pathname.replace('pmos.html', '') + pageUrl;
-    if (navigator.share) {
-        navigator.share({ title: titleText, url: fullUrl }).catch(console.error);
-    } else {
-        navigator.clipboard.writeText(fullUrl);
-        alert("تم نسخ الرابط بنجاح! يمكنك مشاركته الآن.");
-    }
+    if (navigator.share) { navigator.share({ title: titleText, url: fullUrl }).catch(console.error); }
+    else { navigator.clipboard.writeText(fullUrl); alert("تم نسخ الرابط بنجاح!"); }
 };
 
 // ==========================================
@@ -238,13 +221,10 @@ window.onload = function() {
     const name = localStorage.getItem('userFullName') || localStorage.getItem('userName');
     const greetingEl = document.getElementById('welcomeText');
     if (greetingEl && name) greetingEl.innerText = `مرحباً، ${name}`;
-
     if(!document.getElementById('surveyContainer')) return;
-
     const isSurveyDone = localStorage.getItem('surveyDone');
     const surveyContainer = document.getElementById('surveyContainer');
     const unitsGrid = document.getElementById('unitsGrid');
-
     if (isSurveyDone === 'true') {
         surveyContainer.style.display = 'none';
         unitsGrid.style.display = 'grid';
@@ -281,10 +261,7 @@ window.submitSurvey = async function() {
         let answers = {};
         for(let i=0; i<surveyQuestions.length; i++) {
             const el = document.getElementById(`survey_${i}`);
-            if (!el) {
-                alert("خطأ: لم يتم العثور على حقل السؤال رقم " + (i+1));
-                return;
-            }
+            if (!el) { alert("خطأ في حقل السؤال رقم " + (i+1)); return; }
             answers[`Q${i+1}`] = el.value;
         }
         localStorage.setItem('surveyAnswers', JSON.stringify(answers));
@@ -301,8 +278,8 @@ window.submitSurvey = async function() {
         renderUnits();
         updateProgress();
     } catch (error) {
-        console.error("خطأ في حفظ الاستبيان:", error);
-        alert("حدث خطأ أثناء حفظ إجاباتك: " + error.message);
+        console.error("خطأ:", error);
+        alert("حدث خطأ: " + error.message);
     }
 };
 
@@ -326,7 +303,7 @@ function renderUnits() {
 window.openUnit = function(unitId, reviewMode) {
     if (unitId === 1 && !reviewMode && !localStorage.getItem('seenFirstUnitAlert')) {
         localStorage.setItem('seenFirstUnitAlert', 'true');
-        alert("مرحباً بك في رحلتك التعليمية! 🎓\nمع إكمالك لكل وحدة، ستمتلئ شهادتك تدريجياً. في النهاية، ستحصل على شهادة إنجاز كاملة يمكنك مشاركتها مع الجميع.");
+        alert("مرحباً بك في رحلتك التعليمية! 🎓");
     }
 
     currentUnit = unitId;
@@ -378,7 +355,7 @@ window.openUnit = function(unitId, reviewMode) {
         startYoutubePlayer(data.videoId);
     } else {
         if(!localStorage.getItem('certificateAgreed')) {
-            alert("ملاحظة: عند إكمالك لجميع الوحدات، ستحصل على شهادة إنجاز يمكنك مشاركتها.");
+            alert("ملاحظة: عند إكمالك لجميع الوحدات، ستحصل على شهادة إنجاز.");
             localStorage.setItem('certificateAgreed', 'true');
         }
         document.getElementById('preTestSection').style.display = 'block';
@@ -436,9 +413,7 @@ window.submitPreTest = async function() {
     
     try {
         await saveUserDataToFirebase({ preTests: allPre });
-    } catch(e) {
-        console.error(e);
-    }
+    } catch(e) { console.error(e); }
 
     document.getElementById('preTestSection').style.display = 'none';
     document.getElementById('videoSection').style.display = 'block';
@@ -496,9 +471,7 @@ window.submitPostTest = async function() {
             postTests: allPost,
             pmos_completed: completed
         });
-    } catch(e) {
-        console.error(e);
-    }
+    } catch(e) { console.error(e); }
 
     document.getElementById('postTestSection').style.display = 'none';
     document.getElementById('resultSection').style.display = 'block';
@@ -542,9 +515,8 @@ function showCertificatePopup() {
                     <div style="width: 100%; background: #ddd; height: 10px; border-radius: 5px; overflow: hidden;">
                         <div style="width: ${(completed.length / 6) * 100}%; background: var(--success); height: 100%;"></div>
                     </div>
-                    <p style="margin-top: 10px;">النتيجة الإجمالية الحالية: <strong>${totalScore} / ${totalQuestions}</strong></p>
+                    <p style="margin-top: 10px;">النتيجة الإجمالية: <strong>${totalScore} / ${totalQuestions}</strong></p>
                 </div>
-                <p style="font-size: 0.9em; color: #666;">استمر في التعلم! الشهادة تكتمل مع كل وحدة تنهيها.</p>
                 <button class="main-btn" onclick="document.getElementById('certPopup').remove()" style="margin-top: 15px; width: auto; padding: 10px 30px;">متابعة التعلم</button>
             </div>
         </div>
@@ -595,11 +567,9 @@ window.submitAttitudeTest = async function() {
             attitudeAnswers: attitudeAnswers,
             attitudeDone: 'true'
         });
-    } catch(e) {
-        console.error(e);
-    }
+    } catch(e) { console.error(e); }
 
-    alert("تم حفظ إجاباتك بنجاح! يمكنك الآن الانتقال لصفحة الشهادة واستلامها.");
+    alert("تم حفظ إجاباتك بنجاح! سيتم نقلك لصفحة الشهادة.");
     document.getElementById('attitudePopup').remove();
     window.location.href = "certificates.html";
 };
