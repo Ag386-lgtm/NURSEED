@@ -4,11 +4,12 @@
     <link rel="manifest" href="manifest.json">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NURSEED | تسجيل الدخول</title>
+    <title>NURSEED | الدخول</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="style_v2.css">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
-    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -25,9 +26,15 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        window.getUserFromFirebase = async function(email) {
+        // توليد بريد وهمي من الاسم الثلاثي
+        window.generateFakeEmail = function(fullName) {
+            const cleanName = fullName.trim().replace(/\s+/g, '_').toLowerCase();
+            return cleanName + "@nurseed.com";
+        }
+
+        window.getUserFromFirebase = async function(fakeEmail) {
             try {
-                const safeEmail = email.replace(/\./g, '_').replace(/@/g, '_at_'); 
+                const safeEmail = fakeEmail.replace(/\./g, '_').replace(/@/g, '_at_');
                 const docRef = doc(db, "nurseed_accounts", safeEmail);
                 const docSnap = await getDoc(docRef);
                 return docSnap.exists() ? docSnap.data() : null;
@@ -42,35 +49,81 @@
             } catch (error) { console.error(error); }
         }
     </script>
+
+    <style>
+        /* تنسيق إضافي لجعل الصفحة أوضح */
+        .how-it-works {
+            background: #fff3e0;
+            border-right: 5px solid #ff9800;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            text-align: right;
+            font-size: 0.95em;
+            color: #5d4037;
+        }
+        .how-it-works h3 { color: #e65100; margin-bottom: 10px; }
+        .how-it-works ul { padding-right: 20px; margin-bottom: 10px; }
+        .how-it-works li { margin-bottom: 5px; }
+        .input-group { text-align: right; }
+        .input-group label { display: block; margin-bottom: 5px; font-weight: 600; color: var(--primary); }
+        .big-enter-btn {
+            background: linear-gradient(135deg, #6a1b9a, #ab47bc);
+            font-size: 1.3em;
+            padding: 18px;
+            margin-top: 10px;
+            letter-spacing: 0.5px;
+        }
+        .big-enter-btn i { margin-left: 8px; }
+    </style>
 </head>
 <body class="landing-body">
 
     <div class="landing-container">
         <div class="logo-area">
             <h1 class="landing-title">NURSEED</h1>
-            <p class="landing-subtitle">Digital Health Awareness & Nursing Education Platform</p>
+            <p class="landing-subtitle">منصة تعليمية صحية رقمية</p>
         </div>
         
         <div class="landing-content">
-            <h2>مرحباً بك، يرجى إكمال بياناتك للبدء</h2>
+            <h2>أهلاً بك! ابدأ رحلتك التعليمية الآن</h2>
+
+            <!-- شرح مبسط للمبتدئين -->
+            <div class="how-it-works">
+                <h3><i class="fas fa-info-circle"></i> كيف تعمل المنصة؟</h3>
+                <ul>
+                    <li>اكتب <strong>اسمك الثلاثي</strong> واختر صفتك.</li>
+                    <li>اضغط زر <strong>"دخول إلى المنصة"</strong>.</li>
+                    <li>ستنتقل مباشرة إلى المحتوى التعليمي، وتُحفظ نتائجك تلقائياً باسمك.</li>
+                    <li>لا تحتاج إلى بريد إلكتروني أو كلمة مرور.</li>
+                </ul>
+            </div>
             
             <div class="login-form">
-                <input type="text" id="fullNameInput" placeholder="الاسم الثلاثي (الاسم الأول، الأب، الجد)">
-                <select id="userRoleInput">
-                    <option value="" disabled selected>اختر الصفة الحالية...</option>
-                    <option value="طالب جامعي">طالب جامعي</option>
-                    <option value="طالبة جامعية">طالبة جامعية</option>
-                    <option value="خريج جامعي">خريج جامعي</option>
-                    <option value="خريجة جامعية">خريجة جامعية</option>
-                    <option value="موظف">موظف</option>
-                    <option value="موظفة">موظفة</option>
-                    <option value="باحث أكاديمي">باحث أكاديمي</option>
-                    <option value="باحثة أكاديمية">باحثة أكاديمية</option>
-                    <option value="أخرى">أخرى</option>
-                </select>
-                <input type="email" id="userEmail" placeholder="البريد الإلكتروني" required>
-                <input type="password" id="userPassword" placeholder="كلمة المرور" required>
-                <button class="main-btn" onclick="loginOrRegister()">الدخول إلى المنصة</button>
+                <div class="input-group">
+                    <label for="fullNameInput">الاسم الثلاثي</label>
+                    <input type="text" id="fullNameInput" placeholder="مثال: زينب قيصر صالح">
+                </div>
+                
+                <div class="input-group">
+                    <label for="userRoleInput">الصفة الحالية</label>
+                    <select id="userRoleInput">
+                        <option value="" disabled selected>اختر الصفة...</option>
+                        <option value="طالب جامعي">طالب جامعي</option>
+                        <option value="طالبة جامعية">طالبة جامعية</option>
+                        <option value="خريج جامعي">خريج جامعي</option>
+                        <option value="خريجة جامعية">خريجة جامعية</option>
+                        <option value="موظف">موظف</option>
+                        <option value="موظفة">موظفة</option>
+                        <option value="باحث أكاديمي">باحث أكاديمي</option>
+                        <option value="باحثة أكاديمية">باحثة أكاديمية</option>
+                        <option value="أخرى">أخرى</option>
+                    </select>
+                </div>
+
+                <button class="main-btn big-enter-btn" onclick="loginOrRegister()">
+                    <i class="fas fa-sign-in-alt"></i> دخول إلى المنصة
+                </button>
             </div>
         </div>
     </div>
@@ -81,32 +134,29 @@
                 window.location.href = "welcome.html";
                 return;
             }
-            const savedName = localStorage.getItem('userFullName');
-            const savedRole = localStorage.getItem('userRole');
-            const savedEmail = localStorage.getItem('currentEmail');
-            if (savedName) document.getElementById('fullNameInput').value = savedName;
-            if (savedRole) document.getElementById('userRoleInput').value = savedRole;
-            if (savedEmail) document.getElementById('userEmail').value = savedEmail;
         };
 
         async function loginOrRegister() {
             const fullName = document.getElementById('fullNameInput').value.trim();
             const role = document.getElementById('userRoleInput').value;
-            const email = document.getElementById('userEmail').value.trim();
-            const password = document.getElementById('userPassword').value;
             
-            if (email === "" || !email.includes('@')) { alert("الرجاء إدخال بريد إلكتروني صحيح!"); return; }
-            if (password.length < 4) { alert("كلمة المرور يجب أن تكون 4 أحرف على الأقل!"); return; }
+            if (fullName === "" || fullName.split(' ').length < 3) {
+                alert("الرجاء إدخال الاسم الثلاثي كاملاً (الاسم الأول، الأب، الجد)!");
+                return;
+            }
+            if (role === "") {
+                alert("الرجاء اختيار الصفة الحالية!");
+                return;
+            }
 
-            const existingUser = await window.getUserFromFirebase(email);
+            const fakeEmail = window.generateFakeEmail(fullName);
+            const existingUser = await window.getUserFromFirebase(fakeEmail);
 
             if (existingUser) {
-                if (existingUser.password !== password) { alert("كلمة المرور غير صحيحة!"); return; }
-                
+                // مستخدم قديم: نستعيد بياناته
                 localStorage.setItem('userFullName', existingUser.fullName); 
                 localStorage.setItem('userRole', existingUser.role);
-                localStorage.setItem('currentEmail', email);
-                localStorage.setItem('userPassword', password); // نحفظ الباسورد لعرضه في حسابي
+                localStorage.setItem('currentEmail', fakeEmail);
                 
                 if (existingUser.surveyDone) localStorage.setItem('surveyDone', existingUser.surveyDone);
                 if (existingUser.surveyAnswers) localStorage.setItem('surveyAnswers', JSON.stringify(existingUser.surveyAnswers));
@@ -114,14 +164,12 @@
                 if (existingUser.postTests) localStorage.setItem('postTests', JSON.stringify(existingUser.postTests));
                 if (existingUser.pmos_completed) localStorage.setItem('pmos_completed', JSON.stringify(existingUser.pmos_completed));
                 if (existingUser.attitudeDone) localStorage.setItem('attitudeDone', existingUser.attitudeDone);
-                
+
                 window.location.href = "welcome.html";
             } else {
-                if (fullName === "" || fullName.split(' ').length < 3) { alert("أنت مستخدم جديد. الرجاء إدخال الاسم الثلاثي كاملاً!"); return; }
-                if (role === "") { alert("الرجاء اختيار الصفة الحالية!"); return; }
-
+                // مستخدم جديد: إنشاء حساب تلقائياً
                 const newUser = { 
-                    fullName: fullName, role: role, email: email, password: password, 
+                    fullName: fullName, role: role, email: fakeEmail, password: "1234", 
                     date: new Date().toISOString(), surveyDone: 'false', surveyAnswers: {},
                     preTests: {}, postTests: {}, pmos_completed: [], attitudeDone: 'false'
                 };
@@ -129,8 +177,7 @@
 
                 localStorage.setItem('userFullName', fullName);
                 localStorage.setItem('userRole', role);
-                localStorage.setItem('currentEmail', email);
-                localStorage.setItem('userPassword', password);
+                localStorage.setItem('currentEmail', fakeEmail);
                 localStorage.setItem('surveyDone', 'false');
                 localStorage.setItem('surveyAnswers', '{}');
                 localStorage.setItem('preTests', '{}');
@@ -138,7 +185,6 @@
                 localStorage.setItem('pmos_completed', '[]');
                 localStorage.setItem('attitudeDone', 'false');
 
-                alert("تم إنشاء حسابك بنجاح!");
                 window.location.href = "welcome.html";
             }
         }
