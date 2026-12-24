@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>نتائجي | NURSEED</title>
+    <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="style_v2.css">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -19,6 +20,7 @@
             <a href="results.html" class="active"><i class="fas fa-chart-bar"></i> نتائجي</a>
             <a href="certificates.html"><i class="fas fa-certificate"></i> شهاداتي</a>
             <a href="welcome.html#contact"><i class="fas fa-envelope"></i> تواصل معنا</a>
+            <a href="#" onclick="logout()" style="color: #ff5252; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
         </nav>
     </aside>
     <main class="main-content">
@@ -28,26 +30,20 @@
     <script>
         function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); }
         function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
-        
+        function logout() { localStorage.clear(); window.location.href = "index.html"; }
         window.onload = function() {
-            if(!localStorage.getItem('userName') && !localStorage.getItem('userFullName')) {
-                window.location.href = "index.html";
-                return;
-            }
+            if(!localStorage.getItem('userName') && !localStorage.getItem('userFullName')) { window.location.href = "index.html"; return; }
             const completed = JSON.parse(localStorage.getItem('pmos_completed')) || [];
             const postTests = JSON.parse(localStorage.getItem('postTests')) || {};
             const resultsDiv = document.getElementById('resultsContainer');
-            
             let html = `<h2>ملخص تقدمك في قسم تكيس المبايض (PCOS)</h2>`;
             html += `<p>لقد أكملت <strong>${completed.length}</strong> من أصل 6 وحدات.</p>`;
-            
             html += `<table style="width:100%; border-collapse: collapse; margin-top: 20px; text-align: right;">
                         <tr style="background: var(--primary); color: white;">
                             <th style="padding: 10px; border: 1px solid #ddd;">الوحدة</th>
                             <th style="padding: 10px; border: 1px solid #ddd;">النتيجة (البعدي)</th>
                             <th style="padding: 10px; border: 1px solid #ddd;">الحالة</th>
                         </tr>`;
-            
             for(let i=1; i<=6; i++) {
                 let status = completed.includes(i) ? "مكتملة ✅" : "لم تبدأ ❌";
                 let score = postTests[i] ? `${postTests[i].score} / ${postTests[i].total}` : "-";
