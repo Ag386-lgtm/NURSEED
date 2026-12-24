@@ -23,12 +23,17 @@
     </aside>
     <main class="main-content">
         <h1 style="color: var(--primary); margin-bottom: 20px;">نتائجي وتقدمي</h1>
-        <div id="resultsContainer" class="content-section">
-            <!-- سيتم تعبئتها عبر الجافاسكريبت -->
-        </div>
+        <div id="resultsContainer" class="content-section"></div>
     </main>
     <script>
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); }
+        function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
+        
         window.onload = function() {
+            if(!localStorage.getItem('userName') && !localStorage.getItem('userFullName')) {
+                window.location.href = "index.html";
+                return;
+            }
             const completed = JSON.parse(localStorage.getItem('pmos_completed')) || [];
             const postTests = JSON.parse(localStorage.getItem('postTests')) || {};
             const resultsDiv = document.getElementById('resultsContainer');
