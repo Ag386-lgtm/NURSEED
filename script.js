@@ -8,7 +8,10 @@ if (!currentEmail) {
 
 // دالة المزامنة مع Firebase (تحديث بيانات المستخدم الحالي)
 async function syncWithFirebase() {
-    if (!window.saveUserToFirebase) return;
+    if (!window.saveUserToFirebase) {
+        console.warn("⚠️ دالة saveUserToFirebase غير متوفرة");
+        return;
+    }
     
     const userData = {
         email: currentEmail,
@@ -23,8 +26,8 @@ async function syncWithFirebase() {
         attitudeAnswers: JSON.parse(localStorage.getItem('attitudeAnswers')) || {}
     };
     
-    // حفظ البيانات في مجموعة nurseed_accounts باستخدام الإيميل الوهمي
     await window.saveUserToFirebase(userData);
+    console.log("🔄 تمت مزامنة بيانات المستخدم مع Firebase");
 }
 
 // ==========================================
