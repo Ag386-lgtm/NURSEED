@@ -48,7 +48,8 @@
                     <input type="text" id="fullNameInput" placeholder="مثال: زينب قيصر صالح">
                 </div>
 
-                <button class="main-btn big-enter-btn" onclick="loginOrRegister()">
+                <!-- تمت إزالة onclick وربطه من الجافاسكربت -->
+                <button id="enterBtn" class="main-btn big-enter-btn">
                     <i class="fas fa-sign-in-alt"></i> دخول إلى المنصة
                 </button>
             </div>
@@ -76,47 +77,67 @@
             return fullName.trim().replace(/\s+/g, '_').toLowerCase();
         }
 
-        window.onload = function() {
-            if (localStorage.getItem('userName')) {
-                window.location.href = "welcome.html";
-            }
-        };
+        // إذا كان المستخدم مسجل دخول مسبقاً، انتقل مباشرة
+        if (localStorage.getItem('userName')) {
+            window.location.href = "welcome.html";
+        }
 
-        window.loginOrRegister = async function() {
+        async function loginOrRegister() {
             const fullName = document.getElementById('fullNameInput').value.trim();
             
             if (fullName === "" || fullName.split(' ').length < 3) {
-                alert("الرجاء إدخال الاسم الثلاثي كاملاً!");
+                alert("الرجاء إدخال الاسم الثلاثي كاملاً (الاسم، الأب، الجد)!");
                 return;
             }
 
-            const userId = nameToId(fullName);
-            const docRef = doc(db, "nurseed_accounts", userId);
-            const docSnap = await getDoc(docRef);
+            const btn = document.getElementById('enterBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الدخول...';
 
-            if (docSnap.exists()) {
-                // مستخدم قديم: استعادة النتائج
-                const data = docSnap.data();
-                localStorage.setItem('userFullName', data.fullName);
-                localStorage.setItem('userName', data.fullName);
-                if (data.surveyDone) localStorage.setItem('surveyDone', data.surveyDone);
-                if (data.surveyAnswers) localStorage.setItem('surveyAnswers', JSON.stringify(data.surveyAnswers));
-                if (data.preTests) localStorage.setItem('preTests', JSON.stringify(data.preTests));
-                if (data.postTests) localStorage.setItem('postTests', JSON.stringify(data.postTests));
-                if (data.pmos_completed) localStorage.setItem('pmos_completed', JSON.stringify(data.pmos_completed));
-                if (data.attitudeDone) localStorage.setItem('attitudeDone', data.attitudeDone);
-            } else {
-                // مستخدم جديد: حفظ الاسم فقط في Firebase
-                await setDoc(docRef, {
-                    fullName: fullName,
-                    createdAt: new Date().toISOString()
-                });
-                localStorage.setItem('userFullName', fullName);
-                localStorage.setItem('userName', fullName);
+            try {
+                const userId = nameToId(fullName);
+                const docRef = doc(db, "nurseed_accounts", userId);
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    // مستخدم قديم: استعادة النتائج
+                    const data = docSnap.data();
+                    localStorage.setItem('userFullName', data.fullName || fullName);
+                    localStorage.setItem('userName', data.fullName || fullName);
+                    if (data.surveyDone) localStorage.setItem('surveyDone', data.surveyDone);
+                    if (data.surveyAnswers) localStorage.setItem('surveyAnswers', JSON.stringify(data.surveyAnswers));
+                    if (data.preTests) localStorage.setItem('preTests', JSON.stringify(data.preTests));
+                    if (data.postTests) localStorage.setItem('postTests', JSON.stringify(data.postTests));
+                    if (data.pmos_completed) localStorage.setItem('pmos_completed', JSON.stringify(data.pmos_completed));
+                    if (data.attitudeDone) localStorage.setItem('attitudeDone', data.attitudeDone);
+                    if (data.attitudeAnswers) localStorage.setItem('attitudeAnswers', JSON.stringify(data.attitudeAnswers));
+                } else {
+                    // مستخدم جديد: حفظ الاسم فقط في Firebase
+                    await setDoc(docRef, {
+                        fullName: fullName,
+                        createdAt: new Date().toISOString(),
+                        surveyDone: 'false',
+                        pmos_completed: [],
+                        attitudeDone: 'false'
+                    });
+                    localStorage.setItem('userFullName', fullName);
+                    localStorage.setItem('userName', fullName);
+                    localStorage.setItem('surveyDone', 'false');
+                    localStorage.setItem('pmos_completed', '[]');
+                    localStorage.setItem('attitudeDone', 'false');
+                }
+
+                window.location.href = "welcome.html";
+            } catch (error) {
+                console.error("خطأ Firebase:", error);
+                alert("حدث خطأ أثناء الاتصال بقاعدة البيانات. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.\n" + error.message);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> دخول إلى المنصة';
             }
+        }
 
-            window.location.href = "welcome.html";
-        };
+        // ربط الزر بالدالة بعد تحميل الصفحة
+        document.getElementById('enterBtn').addEventListener('click', loginOrRegister);
     </script>
 </body>
 </html>
