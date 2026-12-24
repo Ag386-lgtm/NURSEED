@@ -1,10 +1,19 @@
-// 1. إدارة الحساب
+// ==========================================
+// 1. إدارة الحساب والتحقق من الجلسة
+// ==========================================
 const currentEmail = localStorage.getItem('currentEmail');
-if (!currentEmail) { window.location.href = "index.html"; }
+if (!currentEmail) {
+    window.location.href = "index.html";
+}
 
+// دالة المزامنة مع Firebase (تحديث بيانات المستخدم الحالي)
 async function syncWithFirebase() {
-    if (!window.updateUserInFirebase) return;
+    if (!window.saveUserToFirebase) return;
+    
     const userData = {
+        email: currentEmail,
+        fullName: localStorage.getItem('userFullName'),
+        role: localStorage.getItem('userRole'),
         surveyDone: localStorage.getItem('surveyDone') || 'false',
         surveyAnswers: JSON.parse(localStorage.getItem('surveyAnswers')) || {},
         preTests: JSON.parse(localStorage.getItem('preTests')) || {},
@@ -13,10 +22,14 @@ async function syncWithFirebase() {
         attitudeDone: localStorage.getItem('attitudeDone') || 'false',
         attitudeAnswers: JSON.parse(localStorage.getItem('attitudeAnswers')) || {}
     };
-    await window.updateUserInFirebase(currentEmail, userData);
+    
+    // حفظ البيانات في مجموعة nurseed_accounts باستخدام الإيميل الوهمي
+    await window.saveUserToFirebase(userData);
 }
 
-// 2. الاستبيان الديموغرافي (كامل ومصحح من الملف)
+// ==========================================
+// 2. الاستبيان الديموغرافي
+// ==========================================
 const surveyQuestions = [
     { q: "1. العمر (سنة):", type: "number" },
     { q: "2. المستوى التعليمي:", type: "select", options: ["غير متعلمة", "إعدادية أو أقل", "دبلوم", "بكالوريوس", "دراسات عليا"] },
@@ -45,7 +58,9 @@ const surveyQuestions = [
     { q: "25. هل تشعرين بوجود دعم نفسي وعاطفي من الأشخاص المحيطين بك؟", type: "select", options: ["نعم", "لا"] }
 ];
 
-// 3. الوحدات (الأسئلة مصححة وموزعة حسب المحاور الصحيحة)
+// ==========================================
+// 3. الوحدات التعليمية والأسئلة
+// ==========================================
 const unitsData = {
     1: {
         title: "المعرفة العامة بمتلازمة تكيس المبايض الأيضي (PMOS)",
@@ -155,7 +170,9 @@ const unitsData = {
     }
 };
 
-// 4. أسئلة الاتجاهات (مصححة)
+// ==========================================
+// 4. أسئلة الاتجاهات
+// ==========================================
 const attitudeQuestions = [
     "1. أعتقد أن معرفة المعلومات الصحيحة عن تكيس المبايض مهمة لكل امرأة.",
     "2. أشعر أنني أستطيع التعرف على بعض أعراض تكيس المبايض التي تحتاج إلى مراجعة الطبيبة.",
@@ -171,7 +188,9 @@ let currentUnit = 0;
 let player = null;
 let isReviewing = false;
 
+// ==========================================
 // 5. دوال الأزرار والمشاركة
+// ==========================================
 function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); }
 function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
 function agreeCertificate() { localStorage.setItem('certificateAgreed', 'true'); alert("تم التسجيل! بالتوفيق في رحلتك التعليمية."); }
@@ -186,7 +205,9 @@ function shareLink(pageUrl, titleText) {
     }
 }
 
+// ==========================================
 // 6. تشغيل الصفحة
+// ==========================================
 window.onload = function() {
     const name = localStorage.getItem('userFullName');
     const role = localStorage.getItem('userRole');
@@ -210,7 +231,9 @@ window.onload = function() {
     }
 };
 
+// ==========================================
 // 7. الاستبيان
+// ==========================================
 function renderSurvey() {
     const container = document.getElementById('surveyQuestions');
     let html = "";
@@ -239,7 +262,13 @@ async function submitSurvey() {
     await syncWithFirebase(); 
 
     if(window.saveToFirebase) {
-        window.saveToFirebase({ action: "استبيان ديموغرافي", name: localStorage.getItem('userFullName'), email: currentEmail, answers: answers, date: new Date().toISOString() });
+        window.saveToFirebase({ 
+            action: "استبيان ديموغرافي", 
+            name: localStorage.getItem('userFullName'), 
+            email: currentEmail, 
+            answers: answers, 
+            date: new Date().toISOString() 
+        });
     }
 
     alert("شكراً لك! تم استلام إجاباتك. تظهر الوحدات الآن.");
@@ -249,7 +278,9 @@ async function submitSurvey() {
     updateProgress();
 }
 
+// ==========================================
 // 8. الوحدات
+// ==========================================
 function renderUnits() {
     const grid = document.getElementById('unitsGrid');
     let html = "";
@@ -338,7 +369,9 @@ function openUnit(unitId, reviewMode) {
     document.getElementById('unitPopup').style.display = 'flex';
 }
 
+// ==========================================
 // 9. قفل اليوتيوب
+// ==========================================
 function startYoutubePlayer(videoId) {
     if(player) player.destroy();
     setTimeout(() => {
@@ -375,7 +408,14 @@ async function submitPreTest() {
     
     await syncWithFirebase();
     if(window.saveToFirebase) {
-        window.saveToFirebase({ action: "اختبار قبلي", name: localStorage.getItem('userFullName'), email: currentEmail, unit: currentUnit, answers: preAnswers, date: new Date().toISOString() });
+        window.saveToFirebase({ 
+            action: "اختبار قبلي", 
+            name: localStorage.getItem('userFullName'), 
+            email: currentEmail, 
+            unit: currentUnit, 
+            answers: preAnswers, 
+            date: new Date().toISOString() 
+        });
     }
 
     document.getElementById('preTestSection').style.display = 'none';
@@ -431,7 +471,16 @@ async function submitPostTest() {
 
     await syncWithFirebase();
     if(window.saveToFirebase) {
-        window.saveToFirebase({ action: "إنهاء وحدة", name: localStorage.getItem('userFullName'), email: currentEmail, unit: currentUnit, score: score, total: data.postTest.length, answers: postAnswers, date: new Date().toISOString() });
+        window.saveToFirebase({ 
+            action: "إنهاء وحدة", 
+            name: localStorage.getItem('userFullName'), 
+            email: currentEmail, 
+            unit: currentUnit, 
+            score: score, 
+            total: data.postTest.length, 
+            answers: postAnswers, 
+            date: new Date().toISOString() 
+        });
     }
 
     document.getElementById('postTestSection').style.display = 'none';
@@ -526,7 +575,13 @@ async function submitAttitudeTest() {
     
     await syncWithFirebase();
     if(window.saveToFirebase) {
-        window.saveToFirebase({ action: "استبيان اتجاهات", name: localStorage.getItem('userFullName'), email: currentEmail, attitudeAnswers: attitudeAnswers, date: new Date().toISOString() });
+        window.saveToFirebase({ 
+            action: "استبيان اتجاهات", 
+            name: localStorage.getItem('userFullName'), 
+            email: currentEmail, 
+            attitudeAnswers: attitudeAnswers, 
+            date: new Date().toISOString() 
+        });
     }
 
     alert("تم حفظ إجاباتك بنجاح! يمكنك الآن الانتقال لصفحة الشهادة واستلامها.");
@@ -567,4 +622,4 @@ function updateProgress() {
     document.getElementById('progressText').innerText = percent + "%";
     document.getElementById('progressFill').style.width = percent + "%";
     document.getElementById('progressStatus').innerText = `أكملي ${completed.length} من 6 وحدات`;
-                }
+}
