@@ -1,5 +1,5 @@
 // ==========================================
-// إعدادات Firebase
+// 1. إعدادات Firebase
 // ==========================================
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -16,6 +16,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
+// التحقق من وجود المستخدم
 const userName = localStorage.getItem('userName') || localStorage.getItem('userFullName');
 if (!userName) {
     window.location.href = "index.html";
@@ -37,11 +38,12 @@ async function saveUserDataToFirebase(extraData) {
         console.log("✅ تم الحفظ في Firebase");
     } catch (e) {
         console.error("❌ خطأ Firebase:", e);
+        throw e; // نرمي الخطأ ليظهر للمستخدم
     }
 }
 
 // ==========================================
-// الاستبيان
+// 2. الاستبيان الديموغرافي
 // ==========================================
 const surveyQuestions = [
     { q: "1. العمر (سنة):", type: "number" },
@@ -72,7 +74,7 @@ const surveyQuestions = [
 ];
 
 // ==========================================
-// الوحدات
+// 3. الوحدات
 // ==========================================
 const unitsData = {
     1: {
@@ -183,6 +185,9 @@ const unitsData = {
     }
 };
 
+// ==========================================
+// 4. أسئلة الاتجاهات
+// ==========================================
 const attitudeQuestions = [
     "1. أعتقد أن معرفة المعلومات الصحيحة عن تكيس المبايض مهمة لكل امرأة.",
     "2. أشعر أنني أستطيع التعرف على بعض أعراض تكيس المبايض التي تحتاج إلى مراجعة الطبيبة.",
@@ -198,11 +203,25 @@ let currentUnit = 0;
 let player = null;
 let isReviewing = false;
 
-function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); }
-function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
-function agreeCertificate() { localStorage.setItem('certificateAgreed', 'true'); alert("تم التسجيل! بالتوفيق في رحلتك التعليمية."); }
+// ==========================================
+// 5. دوال عامة (مربوطة بـ window)
+// ==========================================
+window.toggleSidebar = function() { 
+    document.getElementById('sidebar').classList.toggle('active'); 
+};
+window.toggleDarkMode = function() { 
+    document.body.classList.toggle('dark-mode'); 
+};
+window.agreeCertificate = function() { 
+    localStorage.setItem('certificateAgreed', 'true'); 
+    alert("تم التسجيل! بالتوفيق في رحلتك التعليمية."); 
+};
+window.logout = function() { 
+    localStorage.clear(); 
+    window.location.href = "index.html"; 
+};
 
-function shareLink(pageUrl, titleText) {
+window.shareLink = function(pageUrl, titleText) {
     const fullUrl = window.location.origin + window.location.pathname.replace('pmos.html', '') + pageUrl;
     if (navigator.share) {
         navigator.share({ title: titleText, url: fullUrl }).catch(console.error);
@@ -210,8 +229,11 @@ function shareLink(pageUrl, titleText) {
         navigator.clipboard.writeText(fullUrl);
         alert("تم نسخ الرابط بنجاح! يمكنك مشاركته الآن.");
     }
-}
+};
 
+// ==========================================
+// 6. تشغيل الصفحة
+// ==========================================
 window.onload = function() {
     const name = localStorage.getItem('userFullName') || localStorage.getItem('userName');
     const greetingEl = document.getElementById('welcomeText');
@@ -234,6 +256,9 @@ window.onload = function() {
     }
 };
 
+// ==========================================
+// 7. الاستبيان
+// ==========================================
 function renderSurvey() {
     const container = document.getElementById('surveyQuestions');
     let html = "";
@@ -251,26 +276,39 @@ function renderSurvey() {
     container.innerHTML = html;
 }
 
-async function submitSurvey() {
-    let answers = {};
-    for(let i=0; i<surveyQuestions.length; i++) {
-        answers[`Q${i+1}`] = document.getElementById(`survey_${i}`).value;
+window.submitSurvey = async function() {
+    try {
+        let answers = {};
+        for(let i=0; i<surveyQuestions.length; i++) {
+            const el = document.getElementById(`survey_${i}`);
+            if (!el) {
+                alert("خطأ: لم يتم العثور على حقل السؤال رقم " + (i+1));
+                return;
+            }
+            answers[`Q${i+1}`] = el.value;
+        }
+        localStorage.setItem('surveyAnswers', JSON.stringify(answers));
+        localStorage.setItem('surveyDone', 'true');
+        
+        await saveUserDataToFirebase({
+            surveyDone: 'true',
+            surveyAnswers: answers
+        });
+
+        alert("شكراً لك! تم استلام إجاباتك. تظهر الوحدات الآن.");
+        document.getElementById('surveyContainer').style.display = 'none';
+        document.getElementById('unitsGrid').style.display = 'grid';
+        renderUnits();
+        updateProgress();
+    } catch (error) {
+        console.error("خطأ في حفظ الاستبيان:", error);
+        alert("حدث خطأ أثناء حفظ إجاباتك: " + error.message);
     }
-    localStorage.setItem('surveyAnswers', JSON.stringify(answers));
-    localStorage.setItem('surveyDone', 'true');
-    
-    await saveUserDataToFirebase({
-        surveyDone: 'true',
-        surveyAnswers: answers
-    });
+};
 
-    alert("شكراً لك! تم استلام إجاباتك. تظهر الوحدات الآن.");
-    document.getElementById('surveyContainer').style.display = 'none';
-    document.getElementById('unitsGrid').style.display = 'grid';
-    renderUnits();
-    updateProgress();
-}
-
+// ==========================================
+// 8. الوحدات
+// ==========================================
 function renderUnits() {
     const grid = document.getElementById('unitsGrid');
     let html = "";
@@ -285,7 +323,7 @@ function renderUnits() {
     grid.innerHTML = html;
 }
 
-function openUnit(unitId, reviewMode) {
+window.openUnit = function(unitId, reviewMode) {
     if (unitId === 1 && !reviewMode && !localStorage.getItem('seenFirstUnitAlert')) {
         localStorage.setItem('seenFirstUnitAlert', 'true');
         alert("مرحباً بك في رحلتك التعليمية! 🎓\nمع إكمالك لكل وحدة، ستمتلئ شهادتك تدريجياً. في النهاية، ستحصل على شهادة إنجاز كاملة يمكنك مشاركتها مع الجميع.");
@@ -357,8 +395,11 @@ function openUnit(unitId, reviewMode) {
         preContent.innerHTML = preHtml;
     }
     document.getElementById('unitPopup').style.display = 'flex';
-}
+};
 
+// ==========================================
+// 9. قفل اليوتيوب
+// ==========================================
 function startYoutubePlayer(videoId) {
     if(player) player.destroy();
     setTimeout(() => {
@@ -379,7 +420,7 @@ function startYoutubePlayer(videoId) {
     }, 300);
 }
 
-async function submitPreTest() {
+window.submitPreTest = async function() {
     const data = unitsData[currentUnit];
     let preAnswers = [];
     let answeredAll = true;
@@ -393,7 +434,11 @@ async function submitPreTest() {
     allPre[currentUnit] = preAnswers;
     localStorage.setItem('preTests', JSON.stringify(allPre));
     
-    await saveUserDataToFirebase({ preTests: allPre });
+    try {
+        await saveUserDataToFirebase({ preTests: allPre });
+    } catch(e) {
+        console.error(e);
+    }
 
     document.getElementById('preTestSection').style.display = 'none';
     document.getElementById('videoSection').style.display = 'block';
@@ -401,7 +446,7 @@ async function submitPreTest() {
     document.getElementById('videoStatus').innerText = "⏳ يرجى مشاهدة الفيديو بالكامل لفتح الاختبار البعدي...";
     document.getElementById('videoStatus').style.color = "#e91e63";
     startYoutubePlayer(data.videoId);
-}
+};
 
 function showPostTest() {
     document.getElementById('videoSection').style.display = 'none';
@@ -419,7 +464,7 @@ function showPostTest() {
     postContent.innerHTML = postHtml;
 }
 
-async function submitPostTest() {
+window.submitPostTest = async function() {
     const data = unitsData[currentUnit];
     let postAnswers = [];
     let answeredAll = true;
@@ -446,10 +491,14 @@ async function submitPostTest() {
         localStorage.setItem('pmos_completed', JSON.stringify(completed));
     }
 
-    await saveUserDataToFirebase({
-        postTests: allPost,
-        pmos_completed: completed
-    });
+    try {
+        await saveUserDataToFirebase({
+            postTests: allPost,
+            pmos_completed: completed
+        });
+    } catch(e) {
+        console.error(e);
+    }
 
     document.getElementById('postTestSection').style.display = 'none';
     document.getElementById('resultSection').style.display = 'block';
@@ -472,7 +521,7 @@ async function submitPostTest() {
         <p style="margin-top:10px;">تهانينا! يرجى الإجابة على الأسئلة الأخيرة لاستلام شهادتك.</p>
         <button class="main-btn" onclick="showAttitudeTestPopup()" style="margin-top:15px; background:var(--gold); color:#000; font-weight:bold;">استلام الشهادة (الخطوة الأخيرة) 🏆</button>`;
     }
-}
+};
 
 function showCertificatePopup() {
     const completed = JSON.parse(localStorage.getItem('pmos_completed')) || [];
@@ -503,7 +552,7 @@ function showCertificatePopup() {
     document.body.insertAdjacentHTML('beforeend', popupHtml);
 }
 
-function showAttitudeTestPopup() {
+window.showAttitudeTestPopup = function() {
     let attitudeHtml = `
         <div id="attitudePopup" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 9999; display: flex; justify-content: center; align-items: flex-start; padding: 20px; overflow-y: auto;">
             <div style="background: #fff; padding: 30px; border-radius: 15px; text-align: right; max-width: 800px; width: 100%; border: 5px solid var(--gold); position: relative; margin-top: 20px; margin-bottom: 20px;">
@@ -530,9 +579,9 @@ function showAttitudeTestPopup() {
         </div>
     `;
     document.body.insertAdjacentHTML('beforeend', attitudeHtml);
-}
+};
 
-async function submitAttitudeTest() {
+window.submitAttitudeTest = async function() {
     let attitudeAnswers = {};
     for(let i=0; i<attitudeQuestions.length; i++) {
         attitudeAnswers[`A${i+1}`] = document.getElementById(`attitude_${i}`).value;
@@ -541,27 +590,31 @@ async function submitAttitudeTest() {
     localStorage.setItem('attitudeAnswers', JSON.stringify(attitudeAnswers));
     localStorage.setItem('attitudeDone', 'true');
     
-    await saveUserDataToFirebase({
-        attitudeAnswers: attitudeAnswers,
-        attitudeDone: 'true'
-    });
+    try {
+        await saveUserDataToFirebase({
+            attitudeAnswers: attitudeAnswers,
+            attitudeDone: 'true'
+        });
+    } catch(e) {
+        console.error(e);
+    }
 
     alert("تم حفظ إجاباتك بنجاح! يمكنك الآن الانتقال لصفحة الشهادة واستلامها.");
     document.getElementById('attitudePopup').remove();
     window.location.href = "certificates.html";
-}
+};
 
-function nextUnit() {
+window.nextUnit = function() {
     if (currentUnit < 6) {
         closePopup();
         setTimeout(() => { openUnit(currentUnit + 1, false); }, 500);
     }
-}
+};
 
-function closePopup() {
+window.closePopup = function() {
     document.getElementById('unitPopup').style.display = 'none';
     if(player) player.stopVideo();
-}
+};
 
 function updateProgress() {
     let completed = JSON.parse(localStorage.getItem('pmos_completed')) || [];
