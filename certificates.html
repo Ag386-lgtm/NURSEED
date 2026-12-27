@@ -9,11 +9,33 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        .cert-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 25px 0 40px;
+        }
+        .cert-actions button {
+            width: auto;
+            padding: 12px 30px;
+            font-size: 1.05em;
+        }
+        .btn-download {
+            background: linear-gradient(135deg, #2e7d32, #4caf50) !important;
+        }
+    </style>
 </head>
 <body class="dashboard-body">
+
     <button class="toggle-sidebar" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+
     <aside class="sidebar" id="sidebar">
-        <div class="sidebar-logo"><h2>NURSEED</h2><p>Learn • Care • Heal</p></div>
+        <div class="sidebar-logo">
+            <h2>NURSEED</h2>
+            <p>Learn • Care • Heal</p>
+        </div>
         <nav class="sidebar-nav">
             <a href="welcome.html"><i class="fas fa-home"></i> الرئيسية</a>
             <a href="pmos.html"><i class="fas fa-graduation-cap"></i> مستوى التعليمي</a>
@@ -21,23 +43,35 @@
             <a href="results.html"><i class="fas fa-user"></i> ملفي ونتائجي</a>
             <a href="certificates.html" class="active"><i class="fas fa-certificate"></i> شهاداتي</a>
             <a href="welcome.html#contact"><i class="fas fa-envelope"></i> تواصل معنا</a>
-            <a href="#" onclick="logout()" style="color:#ff8a80; margin-top:10px; border-top:1px solid rgba(255,255,255,0.15); padding-top:14px;"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+            <a href="#" onclick="logout()" style="color:#ff8a80; margin-top:10px; border-top:1px solid rgba(255,255,255,0.15); padding-top:14px;">
+                <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+            </a>
         </nav>
     </aside>
 
     <main class="main-content">
-        <img src="file_00000000953c91f4ab5a1c5caf052c09.png" alt="هيدر" class="static-question-banner">
+        <!-- الصورة العلوية الثابتة -->
+        <img src="file_00000000953c91f4ab5a1c5caf052c09.png" alt="هيدر متلازمة تكيس المبايض الأيضي" class="static-question-banner">
+
+        <!-- أزرار الرجوع والمشاركة -->
         <div class="page-actions-bar">
-            <a href="welcome.html" class="action-pill-btn btn-back-page"><i class="fas fa-arrow-right"></i> الرجوع للرئيسية</a>
-            <button class="action-pill-btn btn-share-page" onclick="shareCertificate()"><i class="fas fa-share-alt"></i> مشاركة رابط الشهادة</button>
+            <a href="welcome.html" class="action-pill-btn btn-back-page">
+                <i class="fas fa-arrow-right"></i> الرجوع للرئيسية
+            </a>
+            <button class="action-pill-btn btn-share-page" onclick="shareCertificate()">
+                <i class="fas fa-share-alt"></i> مشاركة رابط الشهادة
+            </button>
         </div>
 
+        <!-- صندوق الشهادة -->
         <div id="certificateArea" class="certificate-container">
             <div class="cert-logo">NURSEED</div>
             <div class="cert-title">شهادة إنجاز</div>
             <p style="font-size:1.15em; color:#555;">تُمنح هذه الشهادة إلى</p>
             <div class="cert-name" id="studentName">جاري التحميل...</div>
-            <p style="font-size:1.15em; color:#555;">وذلك لإتمامها بنجاح جميع وحدات المسار التعليمي لمتلازمة تكيس المبايض الأيضي على منصة NURSEED.</p>
+            <p style="font-size:1.15em; color:#555;">
+                وذلك لإتمامه بنجاح جميع وحدات المسار التعليمي لمتلازمة تكيس المبايض الأيضي على منصة NURSEED.
+            </p>
             <div class="cert-result" id="studentScore">النتيجة النهائية: 0 / 0</div>
             <div class="cert-footer">
                 <div style="text-align:right;">
@@ -46,46 +80,112 @@
                 </div>
                 <div style="text-align:left;">
                     <p>رابط المنصة للتوثيق:</p>
-                    <a href="https://ag386-lgtm.github.io/NURSEED/" style="color:var(--primary); font-weight:bold;">https://ag386-lgtm.github.io/NURSEED/</a>
+                    <a href="https://ag386-lgtm.github.io/NURSEED/" style="color:var(--primary); font-weight:bold; word-break:break-all;">
+                        https://ag386-lgtm.github.io/NURSEED/
+                    </a>
                 </div>
             </div>
         </div>
-        <div style="text-align:center; margin:20px 0 40px; display:flex; justify-content:center; gap:15px; flex-wrap:wrap;">
-            <button class="main-btn" style="width:auto; background:var(--success);" onclick="downloadCertificate()"><i class="fas fa-download"></i> تحميل الشهادة كصورة</button>
+
+        <!-- زر تحميل الشهادة -->
+        <div class="cert-actions">
+            <button class="main-btn btn-download" onclick="downloadCertificate()">
+                <i class="fas fa-download"></i> تحميل الشهادة كصورة
+            </button>
         </div>
     </main>
 
     <script>
+        // حارس الجلسة + استعادة البيانات
         window.onload = function() {
             const name = localStorage.getItem('userFullName') || localStorage.getItem('userName');
             const completed = JSON.parse(localStorage.getItem('pmos_completed')) || [];
             const postTests = JSON.parse(localStorage.getItem('postTests')) || {};
-            if (!name) { window.location.href = "index.html"; return; }
-            if (completed.length < 6) { alert("يجب إكمال جميع الوحدات الستة أولاً."); window.location.href = "pmos.html"; return; }
+
+            if (!name) {
+                window.location.href = "index.html";
+                return;
+            }
+
+            // لا يوجد شرط لأسئلة الاتجاهات (تم حذفها)
+            if (completed.length < 6) {
+                alert("يجب إكمال جميع الوحدات الستة أولاً للحصول على الشهادة.");
+                window.location.href = "pmos.html";
+                return;
+            }
+
             document.getElementById('studentName').innerText = name;
+
             let totalScore = 0, totalQ = 0;
-            for (let i = 1; i <= 6; i++) if (postTests[i]) { totalScore += postTests[i].score; totalQ += postTests[i].total; }
+            for (let i = 1; i <= 6; i++) {
+                if (postTests[i]) {
+                    totalScore += postTests[i].score;
+                    totalQ += postTests[i].total;
+                }
+            }
             document.getElementById('studentScore').innerText = `النتيجة النهائية: ${totalScore} من ${totalQ}`;
+
             const d = new Date();
             document.getElementById('certDate').innerText = `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+
+            if (localStorage.getItem('darkMode') === 'true') {
+                document.body.classList.add('dark-mode');
+            }
+        };
+
+        function toggleSidebar() {
+            const sb = document.getElementById('sidebar');
+            const mc = document.querySelector('.main-content');
+            if (window.innerWidth > 900) {
+                sb.classList.toggle('collapsed');
+                mc.classList.toggle('expanded');
+            } else {
+                sb.classList.toggle('active');
+            }
         }
-        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); }
-        function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
-        function logout() { localStorage.clear(); window.location.href = "index.html"; }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = "index.html";
+        }
+
         function downloadCertificate() {
-            html2canvas(document.getElementById('certificateArea'), { scale: 2, backgroundColor: "#ffffff", useCORS: true }).then(canvas => {
-                const a = document.createElement('a');
-                a.download = 'NURSEED_Certificate.png';
-                a.href = canvas.toDataURL('image/png');
-                a.click();
+            const certElement = document.getElementById('certificateArea');
+            html2canvas(certElement, {
+                scale: 2,
+                backgroundColor: "#ffffff",
+                useCORS: true
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'NURSEED_Certificate.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }).catch(err => {
+                alert("حدث خطأ أثناء تحميل الشهادة. يرجى المحاولة مرة أخرى.");
+                console.error(err);
             });
         }
+
         function shareCertificate() {
             const name = localStorage.getItem('userFullName') || localStorage.getItem('userName');
-            const txt = `أنا ${name}، أتممت بنجاح المسار التعليمي لمتلازمة تكيس المبايض الأيضي على منصة NURSEED! 🎓`;
-            const url = "https://ag386-lgtm.github.io/NURSEED/";
-            if (navigator.share) navigator.share({ title: 'شهادة إنجاز', text: txt, url });
-            else { navigator.clipboard.writeText(txt + " " + url); alert("✅ تم نسخ نص مشاركة الشهادة!"); }
+            const platformUrl = "https://ag386-lgtm.github.io/NURSEED/";
+            const shareText = `أنا ${name}، أتممت بنجاح المسار التعليمي لمتلازمة تكيس المبايض الأيضي على منصة NURSEED! 🎓\nيمكنكم زيارة المنصة عبر الرابط:`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'شهادة إنجاز من NURSEED',
+                    text: shareText,
+                    url: platformUrl
+                }).catch(console.error);
+            } else {
+                navigator.clipboard.writeText(shareText + " " + platformUrl);
+                alert("✅ تم نسخ تفاصيل الشهادة ورابط المنصة بنجاح!");
+            }
         }
     </script>
 </body>
