@@ -27,6 +27,11 @@
 
     <main class="main-content">
         <img src="file_00000000953c91f4ab5a1c5caf052c09.png" alt="هيدر" class="static-question-banner">
+        <div class="page-actions-bar">
+            <a href="welcome.html" class="action-pill-btn btn-back-page"><i class="fas fa-arrow-right"></i> الرجوع للرئيسية</a>
+            <button class="action-pill-btn btn-share-page" onclick="shareCertificate()"><i class="fas fa-share-alt"></i> مشاركة رابط الشهادة</button>
+        </div>
+
         <div id="certificateArea" class="certificate-container">
             <div class="cert-logo">NURSEED</div>
             <div class="cert-title">شهادة إنجاز</div>
@@ -47,7 +52,6 @@
         </div>
         <div style="text-align:center; margin:20px 0 40px; display:flex; justify-content:center; gap:15px; flex-wrap:wrap;">
             <button class="main-btn" style="width:auto; background:var(--success);" onclick="downloadCertificate()"><i class="fas fa-download"></i> تحميل الشهادة كصورة</button>
-            <button class="main-btn" style="width:auto;" onclick="shareCertificate()"><i class="fas fa-share-alt"></i> مشاركة الشهادة</button>
         </div>
     </main>
 
@@ -79,8 +83,9 @@
         function shareCertificate() {
             const name = localStorage.getItem('userFullName') || localStorage.getItem('userName');
             const txt = `أنا ${name}، أتممت بنجاح المسار التعليمي لمتلازمة تكيس المبايض الأيضي على منصة NURSEED! 🎓`;
-            if (navigator.share) navigator.share({ title: 'شهادة إنجاز', text: txt, url: "https://ag386-lgtm.github.io/NURSEED/" });
-            else { navigator.clipboard.writeText(txt + " https://ag386-lgtm.github.io/NURSEED/"); alert("تم نسخ نص المشاركة!"); }
+            const url = "https://ag386-lgtm.github.io/NURSEED/";
+            if (navigator.share) navigator.share({ title: 'شهادة إنجاز', text: txt, url });
+            else { navigator.clipboard.writeText(txt + " " + url); alert("✅ تم نسخ نص مشاركة الشهادة!"); }
         }
     </script>
 </body>
