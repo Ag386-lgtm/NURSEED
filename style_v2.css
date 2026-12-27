@@ -80,9 +80,33 @@ body { background: var(--bg-color); color: var(--text-dark); line-height: 1.6; t
 .sidebar-nav a i { width: 22px; text-align: center; font-size: 1.1em; }
 
 .main-content { margin-right: 270px; padding: 30px; flex: 1; width: calc(100% - 270px); transition: 0.3s; }
+
+/* ✅ زر القائمة يظهر دائماً في كل الشاشات (كمبيوتر وهاتف) */
 .toggle-sidebar {
-    display: none; position: fixed; top: 15px; right: 15px; z-index: 1001;
-    background: var(--primary); color: #fff; border: none; padding: 10px 14px; border-radius: 10px; font-size: 1.2em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 1101;
+    background: linear-gradient(135deg, #5b178a, #9c27b0);
+    color: #fff;
+    border: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 1.2em;
+    box-shadow: 0 4px 14px rgba(91, 23, 138, 0.35);
+    transition: 0.3s;
+}
+.toggle-sidebar:hover { transform: scale(1.05); }
+
+/* ✅ على الكمبيوتر (سطح المكتب): طي القائمة وتمديد المحتوى */
+@media (min-width: 901px) {
+    .sidebar.collapsed { transform: translateX(100%); }
+    .main-content.expanded { margin-right: 0; width: 100%; }
 }
 
 /* ================= 3. بطاقات وعناوين المنصة ================= */
@@ -266,6 +290,16 @@ body { background: var(--bg-color); color: var(--text-dark); line-height: 1.6; t
 .unit-card .share-unit-btn:hover { background: var(--primary); color: #fff; }
 .unit-card.completed { border-color: var(--success); background: linear-gradient(135deg, #fff, #e8f5e9); }
 
+/* شارة "مكتملة" */
+.unit-completed-badge {
+    position: absolute; top: 14px; left: 14px;
+    background: #2e7d32; color: #fff;
+    padding: 4px 12px; border-radius: 50px;
+    font-size: 0.78em; font-weight: 700;
+    display: flex; align-items: center; gap: 5px;
+    z-index: 3; box-shadow: 0 3px 10px rgba(46,125,50,0.4);
+}
+
 /* ================= 8. النوافذ المنبثقة والفيديو ================= */
 .modal-overlay {
     display: none; position: fixed; inset: 0; background: rgba(20, 5, 35, 0.88);
@@ -292,60 +326,10 @@ body { background: var(--bg-color); color: var(--text-dark); line-height: 1.6; t
 .cert-result { font-size: 1.4em; color: #2e7d32; font-weight: 700; background: #e8f5e9; padding: 12px 28px; border-radius: 50px; display: inline-block; margin: 20px 0; border: 2px dashed #2e7d32; }
 .cert-footer { margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 15px; font-size: 0.9em; color: #666; }
 
-/* ================= 10. التحديثات الجديدة: طي القائمة + شارة الإكمال + المراجعة ================= */
-/* زر إخفاء/إظهار القائمة الجانبية على الشاشات الكبيرة */
-.sidebar-toggle-btn {
-    position: fixed;
-    top: 18px;
-    left: 18px;
-    z-index: 1100;
-    background: linear-gradient(135deg, #5b178a, #9c27b0);
-    color: #fff;
-    border: none;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    cursor: pointer;
-    font-size: 1.15em;
-    box-shadow: 0 4px 14px rgba(91,23,138,0.35);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: 0.3s;
-}
-.sidebar-toggle-btn:hover { transform: scale(1.06); }
-
-@media (min-width: 901px) {
-    .sidebar.collapsed { transform: translateX(100%); }
-    .main-content.expanded { margin-right: 0; width: 100%; }
-}
-
-/* شارة "مكتملة" على بطاقة الوحدة */
-.unit-completed-badge {
-    position: absolute;
-    top: 14px;
-    left: 14px;
-    background: #2e7d32;
-    color: #fff;
-    padding: 4px 12px;
-    border-radius: 50px;
-    font-size: 0.78em;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    z-index: 3;
-    box-shadow: 0 3px 10px rgba(46,125,50,0.4);
-}
-
-/* تنسيق مراجعة الأسئلة داخل النافذة */
+/* ================= 10. تنسيق مراجعة الأسئلة ================= */
 .review-item {
-    background: #fbf7ff;
-    border-radius: 14px;
-    padding: 14px 16px;
-    margin-bottom: 12px;
-    border-right: 5px solid #ccc;
-    text-align: right;
+    background: #fbf7ff; border-radius: 14px; padding: 14px 16px;
+    margin-bottom: 12px; border-right: 5px solid #ccc; text-align: right;
 }
 .review-item.correct { border-right-color: #2e7d32; background: #f1f8e9; }
 .review-item.wrong { border-right-color: #c62828; background: #ffebee; }
@@ -355,6 +339,5 @@ body { background: var(--bg-color); color: var(--text-dark); line-height: 1.6; t
     .sidebar { transform: translateX(100%); }
     .sidebar.active { transform: translateX(0); }
     .main-content { margin-right: 0; padding: 20px; padding-top: 75px; width: 100%; }
-    .toggle-sidebar { display: block; }
     .pmos-banner-card { flex-direction: column; text-align: center; }
 }
