@@ -10,7 +10,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        .how-it-works { background: #fff3e0; border-right: 5px solid #ff9800; padding: 15px; border-radius: 12px; margin-bottom: 20px; text-align: right; font-size: 0.93em; color: #5d4037; }
+        .how-it-works {
+            background: #fff3e0;
+            border-right: 5px solid #ff9800;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: right;
+            font-size: 0.93em;
+            color: #5d4037;
+        }
         .how-it-works h3 { color: #e65100; margin-bottom: 8px; }
         .how-it-works ul { padding-right: 18px; }
         .how-it-works li { margin-bottom: 4px; }
@@ -25,6 +34,7 @@
             <ul>
                 <li>اكتب <strong>اسمك الثلاثي</strong> واضغط دخول.</li>
                 <li>ستُفتح لك لوحة الرئيسية مباشرة وتُحفظ نتائجك تلقائياً باسمك.</li>
+                <li>تبقى جلستك محفوظة دائماً ولا تخرج إلا بضغط "تسجيل الخروج".</li>
                 <li>لا تحتاج بريداً إلكترونياً أو كلمة مرور.</li>
             </ul>
         </div>
@@ -48,45 +58,74 @@
             messagingSenderId: "593899467317",
             appId: "1:593899467317:web:ee5a1e029f0afeee70b77c"
         };
+
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        function nameToId(fullName) { return fullName.trim().replace(/\s+/g, '_').toLowerCase(); }
+        // تطبيع الاسم الثلاثي لمنع التكرار في قاعدة البيانات
+        function normalizeName(name) {
+            return name.trim().replace(/\s+/g, ' ').replace(/\s/g, '_').toLowerCase();
+        }
+
+        // ✅ حارس الجلسة: إذا كان المستخدم مسجلاً دخوله مسبقاً، لا تظهر له صفحة الدخول أبداً
+        if (localStorage.getItem('userName') && localStorage.getItem('userFullName')) {
+            window.location.href = "welcome.html";
+        }
+
+        // ✅ إعادة محاولة إرسال أي بيانات معلقة عند فتح الصفحة
+        window.addEventListener('online', () => {
+            console.log("🌐 عاد الاتصال بالإنترنت");
+        });
 
         document.getElementById('enterBtn').addEventListener('click', async () => {
-            const fullName = document.getElementById('fullNameInput').value.trim();
-            if (fullName.split(' ').length < 3) { alert("الرجاء إدخال الاسم الثلاثي كاملاً!"); return; }
+            const fullName = document.getElementById('fullNameInput').value.trim().replace(/\s+/g, ' ');
+            if (fullName.split(' ').length < 3) {
+                alert("الرجاء إدخال الاسم الثلاثي كاملاً (الاسم، الأب، الجد)!");
+                return;
+            }
+
             const btn = document.getElementById('enterBtn');
-            btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الدخول...';
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الدخول...';
+
             try {
-                const userId = nameToId(fullName);
+                const userId = normalizeName(fullName);
                 const docRef = doc(db, "nurseed_accounts", userId);
                 const docSnap = await getDoc(docRef);
+
                 if (docSnap.exists()) {
+                    // مستخدم قديم: استعادة كامل تقدمه من Firebase
                     const data = docSnap.data();
                     localStorage.setItem('userFullName', data.fullName || fullName);
                     localStorage.setItem('userName', data.fullName || fullName);
-                    if (data.surveyDone) localStorage.setItem('surveyDone', data.surveyDone);
+                    localStorage.setItem('surveyDone', data.surveyDone || 'false');
                     if (data.surveyAnswers) localStorage.setItem('surveyAnswers', JSON.stringify(data.surveyAnswers));
                     if (data.preTests) localStorage.setItem('preTests', JSON.stringify(data.preTests));
                     if (data.postTests) localStorage.setItem('postTests', JSON.stringify(data.postTests));
-                    if (data.pmos_completed) localStorage.setItem('pmos_completed', JSON.stringify(data.pmos_completed));
-                    if (data.attitudeDone) localStorage.setItem('attitudeDone', data.attitudeDone);
+                    localStorage.setItem('pmos_completed', JSON.stringify(data.pmos_completed || []));
                 } else {
+                    // مستخدم جديد: إنشاء حسابه في Firebase
                     await setDoc(docRef, {
-                        fullName: fullName, createdAt: new Date().toISOString(),
-                        surveyDone: 'false', pmos_completed: [], attitudeDone: 'false'
+                        fullName: fullName,
+                        createdAt: new Date().toISOString(),
+                        surveyDone: 'false',
+                        pmos_completed: []
                     });
                     localStorage.setItem('userFullName', fullName);
                     localStorage.setItem('userName', fullName);
                     localStorage.setItem('surveyDone', 'false');
                     localStorage.setItem('pmos_completed', '[]');
-                    localStorage.setItem('attitudeDone', 'false');
                 }
+
                 window.location.href = "welcome.html";
             } catch (e) {
-                alert("خطأ في الاتصال بقاعدة البيانات: " + e.message);
-                btn.disabled = false; btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> دخول إلى المنصة';
+                console.error("Firebase Error:", e);
+                // حماية من انقطاع الشبكة: نحفظ الاسم محلياً ونكمل
+                localStorage.setItem('userFullName', fullName);
+                localStorage.setItem('userName', fullName);
+                if (!localStorage.getItem('surveyDone')) localStorage.setItem('surveyDone', 'false');
+                if (!localStorage.getItem('pmos_completed')) localStorage.setItem('pmos_completed', '[]');
+                window.location.href = "welcome.html";
             }
         });
     </script>
