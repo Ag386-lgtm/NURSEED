@@ -25,18 +25,27 @@
     </aside>
     <main class="main-content">
         <img src="file_00000000953c91f4ab5a1c5caf052c09.png" alt="هيدر" class="static-question-banner">
+        <div class="page-actions-bar">
+            <a href="welcome.html" class="action-pill-btn btn-back-page"><i class="fas fa-arrow-right"></i> الرجوع للرئيسية</a>
+            <button class="action-pill-btn btn-share-page" onclick="shareMyPage()"><i class="fas fa-share-alt"></i> مشاركة الرابط</button>
+        </div>
         <div id="resultsContainer" class="content-section"></div>
     </main>
     <script>
         function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); }
         function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
         function logout() { localStorage.clear(); window.location.href = "index.html"; }
+        function shareMyPage() {
+            const url = window.location.href;
+            if (navigator.share) navigator.share({ title: 'نتائجي | NURSEED', url });
+            else { navigator.clipboard.writeText(url); alert("✅ تم نسخ رابط الصفحة!"); }
+        }
         window.onload = function() {
             if (!localStorage.getItem('userName') && !localStorage.getItem('userFullName')) { window.location.href = "index.html"; return; }
             const completed = JSON.parse(localStorage.getItem('pmos_completed')) || [];
             const postTests = JSON.parse(localStorage.getItem('postTests')) || {};
-            const titles = ["الفكرة العامة","الأعراض والعلامات","التشخيص والفحوصات","الرعاية والعلاج","التأثيرات الهرمونية","المعرفة بالجانب الأيضي"];
-            let html = `<h2 style="color:var(--primary); margin-bottom:12px;">ملخص تقدمك في المسار التعليمي (PMOS)</h2><p>لقد أكملت <strong>${completed.length}</strong> من أصل 6 وحدات.</p>`;
+            const titles = ["المعرفة العامة","الأعراض والعلامات","التشخيص والفحوصات","الرعاية والعلاج","التأثيرات الهرمونية","المعرفة بالجانب الأيضي"];
+            let html = `<h2 style="color:var(--primary); margin-bottom:12px;">ملخص تقدمك في مسار متلازمة تكيس المبايض الأيضي (PMOS)</h2><p>لقد أكملت <strong>${completed.length}</strong> من أصل 6 وحدات.</p>`;
             html += `<table style="width:100%; border-collapse:collapse; margin-top:20px; text-align:right; border-radius:12px; overflow:hidden;">
                         <tr style="background:var(--primary); color:#fff;">
                             <th style="padding:12px;">الوحدة</th><th style="padding:12px;">النتيجة (البعدي)</th><th style="padding:12px;">الحالة</th>
