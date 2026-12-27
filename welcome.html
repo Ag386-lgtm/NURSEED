@@ -4,91 +4,93 @@
     <link rel="manifest" href="manifest.json">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>عن المنصة | NURSEED</title>
+    <title>الرئيسية | NURSEED</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="style_v2.css">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        .header-logos { display: flex; justify-content: center; align-items: center; gap: 20px; margin-bottom: 20px; padding: 10px; background: #fff; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
-        .header-logos img { height: 90px; width: auto; object-fit: contain; }
-        @media (max-width: 600px) { .header-logos img { height: 60px; } }
-        .content-section h2 { color: var(--primary); margin-bottom: 15px; border-bottom: 2px solid var(--gold); display: inline-block; padding-bottom: 5px; }
-        .main-course-card { display: flex; flex-direction: column; align-items: center; text-align: center; background: #fff; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(106,27,154,0.1); border: 2px solid var(--primary-light); text-decoration: none; color: inherit; transition: 0.3s; }
-        .main-course-card:hover { transform: translateY(-5px); }
-        .main-course-card img { max-width: 100%; height: auto; border-radius: 15px; margin-bottom: 20px; max-height: 250px; object-fit: cover; }
-        .main-course-card h3 { color: var(--primary); font-size: 1.6em; margin-bottom: 10px; }
-        .main-course-card p { color: var(--text-light); margin-bottom: 20px; }
-        .main-course-card .enter-btn { background: var(--success); color: white; padding: 12px 30px; border-radius: 50px; font-weight: bold; font-size: 1.1em; display: inline-flex; align-items: center; gap: 10px; }
-        .modal-account { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; justify-content: center; align-items: center; }
-        .account-box { background: #fff; padding: 30px; border-radius: 15px; width: 90%; max-width: 400px; position: relative; text-align: right; }
-        .account-box h3 { color: var(--primary); margin-bottom: 20px; text-align: center; border-bottom: 2px solid var(--gold); padding-bottom: 10px; }
-        .account-info p { margin-bottom: 15px; font-size: 1.1em; color: #333; }
-        .account-info strong { color: var(--primary-light); }
-        .close-account { position: absolute; top: 10px; right: 15px; font-size: 1.5em; cursor: pointer; color: #999; }
-    </style>
 </head>
 <body class="dashboard-body">
     <button class="toggle-sidebar" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
     <aside class="sidebar" id="sidebar">
-        <div class="sidebar-logo"><h2>NURSEED</h2><p>Learn • Care • Heal</p></div>
+        <div class="sidebar-logo">
+            <h2>NURSEED</h2>
+            <p>Learn • Care • Heal</p>
+        </div>
         <nav class="sidebar-nav">
             <a href="welcome.html" class="active"><i class="fas fa-home"></i> الرئيسية</a>
-            <a href="pmos.html"><i class="fas fa-graduation-cap"></i> مساري التعليمي</a>
+            <a href="pmos.html"><i class="fas fa-graduation-cap"></i> مستوى التعليمي</a>
             <a href="#" onclick="toggleDarkMode()"><i class="fas fa-moon"></i> تغيير المظهر</a>
-            <a href="results.html"><i class="fas fa-chart-bar"></i> نتائجي</a>
+            <a href="results.html"><i class="fas fa-user"></i> ملفي ونتائجي</a>
             <a href="certificates.html"><i class="fas fa-certificate"></i> شهاداتي</a>
             <a href="#contact"><i class="fas fa-envelope"></i> تواصل معنا</a>
-            <a href="#" onclick="openAccountModal()"><i class="fas fa-user-circle"></i> حسابي</a>
-            <a href="#" onclick="logout()" style="color: #ff5252; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+            <a href="#" onclick="openAccountModal()"><i class="fas fa-cog"></i> حسابي</a>
+            <a href="#" onclick="logout()" style="color: #ff8a80; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 14px;"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
         </nav>
     </aside>
+
     <main class="main-content">
-        <div class="header-logos">
-            <img src="IMG_20261121_105712_395.jpg" alt="شعار كلية التمريض">
-            <img src="IMG_20261121_105834_869.jpg" alt="شعار جامعة الكوفة">
+        <!-- البانر العلوي -->
+        <div class="top-banner">
+            <div style="display:flex; align-items:center; gap:15px;">
+                <img src="IMG_20261121_105712_395.jpg" alt="شعار الكلية" style="height:65px; border-radius:50%; background:#fff; padding:4px;">
+                <img src="IMG_20261121_105834_869.jpg" alt="شعار الجامعة" style="height:65px; border-radius:50%; background:#fff; padding:4px;">
+            </div>
+            <div class="top-banner-text" style="text-align:center; flex:1;">
+                <h1 id="welcomeText">مرحباً بك</h1>
+                <p>كلية التمريض - جامعة الكوفة</p>
+            </div>
+            <div style="font-size: 3em; color: var(--primary);"><i class="fas fa-stethoscope"></i></div>
         </div>
-        <header class="top-header" style="text-align: center; margin-bottom: 30px;">
-            <h1 id="welcomeText" style="color: var(--primary);">مرحباً بك</h1>
-        </header>
-        <section class="content-section">
-            <h2>كيف تعمل المنصة؟</h2>
-            <ol>
-                <li><strong>اختيار القسم:</strong> اضغط على القسم التعليمي (متلازمة تكيس المبايض الأيضي).</li>
-                <li><strong>الاختبار القبلي:</strong> قبل مشاهدة الفيديو، أجب عن أسئلة لقياس معرفتك السابقة.</li>
-                <li><strong>مشاهدة المحتوى:</strong> شاهد الفيديو التعليمي الذي يقدم شرحاً منظماً وشاملاً.</li>
-                <li><strong>الاختبار البعدي:</strong> بعد الفيديو، أجب عن الأسئلة لقياس مدى اكتسابك للمعلومات.</li>
-                <li><strong>متابعة التقدم:</strong> شريط تقدم تفاعلي يوضح الوحدات المكتملة والنتائج.</li>
-                <li><strong>شهادة الإنجاز:</strong> بعد إكمال كل الوحدات، احصل على شهادة إلكترونية يمكنك مشاركتها.</li>
-            </ol>
-        </section>
-        <section id="sections" class="content-section">
-            <h2>استكشف الأقسام التعليمية</h2>
-            <a href="pmos.html" class="main-course-card">
-                <img src="file_00000000a09492109690201de578a55b.png" alt="متلازمة تكيس المبايض الأيضي">
-                <h3>متلازمة تكيس المبايض الأيضي (PMOS)</h3>
-                <p>تعلّم عن الحالة، الأعراض، التشخيص، العلاج والمشكلات الصحية.</p>
-                <span class="enter-btn"><i class="fas fa-play-circle"></i> ابدأ التعلّم الآن</span>
-            </a>
-        </section>
-        <section id="about" class="content-section">
-            <h2>من نحن؟</h2>
-            <p><strong>NURSEED</strong> هي منصة تعليمية رقمية أكاديمية، صُممت لتكون بيئة تعليمية تفاعلية مخصصة لطلبة كلية التمريض في <strong>جامعة الكوفة</strong>.</p>
-        </section>
-        <section id="contact" class="content-section">
-            <h2>تواصل معنا</h2>
-            <p>لأي استفسار، يمكنك التواصل عبر البريد: <strong>althlath046@gmail.com</strong></p>
-        </section>
-    </main>
-    <div id="accountModal" class="modal-account">
-        <div class="account-box">
-            <span class="close-account" onclick="closeAccountModal()">&times;</span>
-            <h3>معلومات حسابي</h3>
-            <div class="account-info">
-                <p><strong>الاسم:</strong> <span id="accName"></span></p>
+
+        <!-- كيف تعمل المنصة -->
+        <div class="content-section">
+            <div class="section-header-pill"><i class="fas fa-lightbulb"></i> كيف تعمل المنصة؟</div>
+            <div class="how-grid">
+                <div class="how-step"><div class="step-num">1</div><div class="step-text"><strong>اختيار القسم:</strong> اضغط على القسم التعليمي المناسب لمحتواك.</div></div>
+                <div class="how-step"><div class="step-num">2</div><div class="step-text"><strong>الاختبار القبلي:</strong> قبل مشاهدة الفيديو، أجب عن أسئلة لقياس معرفتك السابقة.</div></div>
+                <div class="how-step"><div class="step-num">3</div><div class="step-text"><strong>مشاهدة المحتوى:</strong> شاهد الفيديو التعليمي الذي يقدم شرحاً منظماً ومفصلاً.</div></div>
+                <div class="how-step"><div class="step-num">4</div><div class="step-text"><strong>الاختبار البعدي:</strong> بعد الفيديو، أجب عن الأسئلة لقياس مدى اكتسابك للمعلومات.</div></div>
+                <div class="how-step"><div class="step-num">5</div><div class="step-text"><strong>الاختبار التقييمي:</strong> قيّم أداءك بعد الانتهاء من المحتوى.</div></div>
+                <div class="how-step"><div class="step-num">6</div><div class="step-text"><strong>شهادة الإنجاز:</strong> بعد إكمال كل الوحدات، احصل على شهادتك الإلكترونية.</div></div>
             </div>
         </div>
+
+        <!-- استكشف الأقسام -->
+        <div class="content-section">
+            <div class="section-header-pill"><i class="fas fa-graduation-cap"></i> استكشف الأقسام التعليمية</div>
+            <a href="pmos.html" class="pmos-banner-card">
+                <img src="file_00000000a09492109690201de578a55b.png" alt="PMOS">
+                <div class="pmos-info">
+                    <h3>متلازمة تكيس المبايض الأنثوي (PMOS)</h3>
+                    <p>تعلم عن الحالة، الأعراض، التشخيص والعلاجات الحديثة.</p>
+                    <span class="go-btn"><i class="fas fa-play"></i> ابدأ التعلم الآن</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- من نحن وتواصل معنا -->
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:20px;">
+            <div class="content-section" style="margin-bottom:0;">
+                <h2 style="color:var(--primary); margin-bottom:10px;"><i class="fas fa-users"></i> من نحن؟</h2>
+                <p style="color:var(--text-light);">منصة تعليمية متميزة تهدف إلى تقديم محتوى علمي عالي الجودة في مجال التمريض والصحة العامة لطلبة كلية التمريض - جامعة الكوفة.</p>
+            </div>
+            <div id="contact" class="content-section" style="margin-bottom:0;">
+                <h2 style="color:var(--primary); margin-bottom:10px;"><i class="fas fa-paper-plane"></i> تواصل معنا</h2>
+                <p style="color:var(--text-light);">لأي استفسار، يمكنك التواصل عبر البريد:</p>
+                <p style="font-weight:bold; color:var(--primary-dark); direction:ltr; text-align:right;">althlath046@gmail.com</p>
+            </div>
+        </div>
+    </main>
+
+    <div id="accountModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:2000; justify-content:center; align-items:center;">
+        <div style="background:#fff; padding:28px; border-radius:18px; width:90%; max-width:400px; text-align:center;">
+            <h3 style="color:var(--primary); margin-bottom:15px;">معلومات حسابي</h3>
+            <p><strong>الاسم:</strong> <span id="accName"></span></p>
+            <button class="main-btn" style="margin-top:15px;" onclick="document.getElementById('accountModal').style.display='none'">إغلاق</button>
+        </div>
     </div>
+
     <script>
         window.onload = function() {
             const name = localStorage.getItem('userFullName') || localStorage.getItem('userName');
@@ -100,10 +102,9 @@
         function toggleDarkMode() { document.body.classList.toggle('dark-mode'); localStorage.setItem('darkMode', document.body.classList.contains('dark-mode')); }
         function logout() { localStorage.clear(); window.location.href = "index.html"; }
         function openAccountModal() {
-            document.getElementById('accName').innerText = localStorage.getItem('userFullName') || localStorage.getItem('userName') || "غير متوفر";
+            document.getElementById('accName').innerText = localStorage.getItem('userFullName') || localStorage.getItem('userName') || '';
             document.getElementById('accountModal').style.display = 'flex';
         }
-        function closeAccountModal() { document.getElementById('accountModal').style.display = 'none'; }
     </script>
 </body>
 </html>
