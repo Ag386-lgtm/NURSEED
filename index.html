@@ -7,44 +7,32 @@
     <title>NURSEED | الدخول</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="style_v2.css">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        .how-it-works { background: #fff3e0; border-right: 5px solid #ff9800; padding: 15px; border-radius: 10px; margin-bottom: 25px; text-align: right; font-size: 0.95em; color: #5d4037; }
-        .how-it-works h3 { color: #e65100; margin-bottom: 10px; }
-        .how-it-works ul { padding-right: 20px; margin-bottom: 10px; }
-        .how-it-works li { margin-bottom: 5px; }
-        .input-group { text-align: right; }
-        .input-group label { display: block; margin-bottom: 5px; font-weight: 600; color: var(--primary); }
-        .big-enter-btn { background: linear-gradient(135deg, #6a1b9a, #ab47bc); font-size: 1.3em; padding: 18px; margin-top: 10px; letter-spacing: 0.5px; }
+        .how-it-works { background: #fff3e0; border-right: 5px solid #ff9800; padding: 15px; border-radius: 12px; margin-bottom: 20px; text-align: right; font-size: 0.93em; color: #5d4037; }
+        .how-it-works h3 { color: #e65100; margin-bottom: 8px; }
+        .how-it-works ul { padding-right: 18px; }
+        .how-it-works li { margin-bottom: 4px; }
     </style>
 </head>
 <body class="landing-body">
     <div class="landing-container">
-        <div class="logo-area">
-            <h1 class="landing-title">NURSEED</h1>
-            <p class="landing-subtitle">منصة تعليمية صحية رقمية</p>
+        <h1 class="landing-title">NURSEED</h1>
+        <p class="landing-subtitle">منصة تعليمية صحية رقمية - جامعة الكوفة</p>
+        <div class="how-it-works">
+            <h3><i class="fas fa-info-circle"></i> كيف تعمل المنصة؟</h3>
+            <ul>
+                <li>اكتب <strong>اسمك الثلاثي</strong> واضغط دخول.</li>
+                <li>ستُفتح لك لوحة الرئيسية مباشرة وتُحفظ نتائجك تلقائياً باسمك.</li>
+                <li>لا تحتاج بريداً إلكترونياً أو كلمة مرور.</li>
+            </ul>
         </div>
-        <div class="landing-content">
-            <h2>أهلاً بك! ابدأ رحلتك التعليمية الآن</h2>
-            <div class="how-it-works">
-                <h3><i class="fas fa-info-circle"></i> كيف تعمل المنصة؟</h3>
-                <ul>
-                    <li>اكتب <strong>اسمك الثلاثي</strong>.</li>
-                    <li>اضغط زر <strong>"دخول إلى المنصة"</strong>.</li>
-                    <li>ستنتقل مباشرة إلى المحتوى التعليمي، وتُحفظ نتائجك تلقائياً باسمك.</li>
-                    <li>لا تحتاج إلى بريد إلكتروني أو كلمة مرور.</li>
-                </ul>
-            </div>
-            <div class="login-form">
-                <div class="input-group">
-                    <label for="fullNameInput">الاسم الثلاثي</label>
-                    <input type="text" id="fullNameInput" placeholder="مثال: زينب قيصر صالح">
-                </div>
-                <button id="enterBtn" class="main-btn big-enter-btn">
-                    <i class="fas fa-sign-in-alt"></i> دخول إلى المنصة
-                </button>
-            </div>
+        <div class="login-form">
+            <input type="text" id="fullNameInput" placeholder="الاسم الثلاثي (مثال: زينب قيصر صالح)">
+            <button id="enterBtn" class="main-btn">
+                <i class="fas fa-sign-in-alt"></i> دخول إلى المنصة
+            </button>
         </div>
     </div>
 
@@ -60,30 +48,20 @@
             messagingSenderId: "593899467317",
             appId: "1:593899467317:web:ee5a1e029f0afeee70b77c"
         };
-
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        function nameToId(fullName) {
-            return fullName.trim().replace(/\s+/g, '_').toLowerCase();
-        }
+        function nameToId(fullName) { return fullName.trim().replace(/\s+/g, '_').toLowerCase(); }
 
         document.getElementById('enterBtn').addEventListener('click', async () => {
             const fullName = document.getElementById('fullNameInput').value.trim();
-            if (fullName === "" || fullName.split(' ').length < 3) {
-                alert("الرجاء إدخال الاسم الثلاثي كاملاً (الاسم، الأب، الجد)!");
-                return;
-            }
-
+            if (fullName.split(' ').length < 3) { alert("الرجاء إدخال الاسم الثلاثي كاملاً!"); return; }
             const btn = document.getElementById('enterBtn');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الدخول...';
-
+            btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الدخول...';
             try {
                 const userId = nameToId(fullName);
                 const docRef = doc(db, "nurseed_accounts", userId);
                 const docSnap = await getDoc(docRef);
-
                 if (docSnap.exists()) {
                     const data = docSnap.data();
                     localStorage.setItem('userFullName', data.fullName || fullName);
@@ -94,14 +72,10 @@
                     if (data.postTests) localStorage.setItem('postTests', JSON.stringify(data.postTests));
                     if (data.pmos_completed) localStorage.setItem('pmos_completed', JSON.stringify(data.pmos_completed));
                     if (data.attitudeDone) localStorage.setItem('attitudeDone', data.attitudeDone);
-                    if (data.attitudeAnswers) localStorage.setItem('attitudeAnswers', JSON.stringify(data.attitudeAnswers));
                 } else {
                     await setDoc(docRef, {
-                        fullName: fullName,
-                        createdAt: new Date().toISOString(),
-                        surveyDone: 'false',
-                        pmos_completed: [],
-                        attitudeDone: 'false'
+                        fullName: fullName, createdAt: new Date().toISOString(),
+                        surveyDone: 'false', pmos_completed: [], attitudeDone: 'false'
                     });
                     localStorage.setItem('userFullName', fullName);
                     localStorage.setItem('userName', fullName);
@@ -109,13 +83,10 @@
                     localStorage.setItem('pmos_completed', '[]');
                     localStorage.setItem('attitudeDone', 'false');
                 }
-
                 window.location.href = "welcome.html";
-            } catch (error) {
-                console.error("خطأ Firebase:", error);
-                alert("حدث خطأ أثناء الاتصال بقاعدة البيانات. تأكد من قواعد Firestore.\n" + error.message);
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> دخول إلى المنصة';
+            } catch (e) {
+                alert("خطأ في الاتصال بقاعدة البيانات: " + e.message);
+                btn.disabled = false; btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> دخول إلى المنصة';
             }
         });
     </script>
