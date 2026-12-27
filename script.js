@@ -12,27 +12,19 @@ const firebaseConfig = {
     messagingSenderId: "593899467317",
     appId: "1:593899467317:web:ee5a1e029f0afeee70b77c"
 };
-
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 const userName = localStorage.getItem('userName') || localStorage.getItem('userFullName');
-if (!userName) {
-    window.location.href = "index.html";
-}
+if (!userName) window.location.href = "index.html";
 
-function nameToId(name) {
-    return name.trim().replace(/\s+/g, '_').toLowerCase();
-}
-
+function nameToId(name) { return name.trim().replace(/\s+/g, '_').toLowerCase(); }
 async function saveToFirebase(extra) {
     try {
         const docRef = doc(db, "nurseed_accounts", nameToId(userName));
         await setDoc(docRef, { fullName: userName, ...extra, lastUpdate: new Date().toISOString() }, { merge: true });
         console.log("✅ تم الحفظ في Firebase");
-    } catch (e) {
-        console.error("❌ خطأ Firebase:", e);
-    }
+    } catch (e) { console.error("❌ خطأ Firebase:", e); }
 }
 
 // ==========================================
@@ -72,14 +64,14 @@ let currentSurveyAxis = 0;
 let surveyAnswersStore = {};
 
 // ==========================================
-// 3. الوحدات الستة الجديدة
+// 3. الوحدات الستة بالصور الجديدة والتسمية الصحيحة
 // ==========================================
 const unitsData = {
     1: {
         num: 1,
-        title: "الفكرة العامة",
-        subtitle: "ما هي متلازمة تكيس المبايض؟",
-        thumb: "file_00000000d6c89210a5e46eba0fdc800b.png",
+        title: "المعرفة العامة",
+        subtitle: "ما هي متلازمة تكيس المبايض الأيضي؟",
+        thumb: "file_00000000e4a49210a0336719b0c5f325.png",
         videoId: "zk7ST7yrr60",
         preTest: [
             { q: "ما المقصود بمتلازمة تكيس المبايض؟", options: ["مرض يصيب الرحم فقط ويؤثر في نزول الدورة الشهرية.", "حالة صحية ترتبط باضطراب الهرمونات، وقد تؤثر في الدورة الشهرية وصحة الجسم.", "حالة تصيب النساء بعد انقطاع الطمث فقط.", "مرض معدٍ ينتقل من امرأة إلى أخرى."], correct: 1 },
@@ -92,7 +84,7 @@ const unitsData = {
         num: 2,
         title: "الأعراض والعلامات",
         subtitle: "التعرف على الأعراض الشائعة",
-        thumb: "file_000000006a4491f492d411af9fd70402.png",
+        thumb: "file_000000001ea89210b7381e1f63d9eb62.png",
         videoId: "2kUaIrCszxU",
         preTest: [
             { q: "أي من الأعراض التالية قد يظهر عند المرأة المصابة بمتلازمة تكيس المبايض؟", options: ["زيادة نمو الشعر في الوجه أو الجسم.", "عدم انتظام الدورة الشهرية.", "ظهور حب الشباب أو تساقط شعر الرأس.", "جميع ما سبق."], correct: 3 },
@@ -106,7 +98,7 @@ const unitsData = {
         num: 3,
         title: "التشخيص والفحوصات",
         subtitle: "الطرق التشخيصية والفحوصات",
-        thumb: "file_00000000effc91f4a36e1ee1921df17d.png",
+        thumb: "file_00000000d2c89210a403d61abbc75245.png",
         videoId: "gjN-AsNBjL8",
         preTest: [
             { q: "كيف تعرف المرأة إذا كانت مصابة بمتلازمة تكيس المبايض؟", options: ["من خلال ملاحظة زيادة الوزن فقط.", "من خلال عدم انتظام الدورة الشهرية وحده دون الحاجة إلى تقييم طبي.", "من خلال إجراء تصوير بالموجات فوق الصوتية فقط في جميع الحالات.", "من خلال مراجعة الطبيب لتقييم الأعراض والتاريخ الصحي وإجراء الفحوصات المناسبة."], correct: 3 },
@@ -119,7 +111,7 @@ const unitsData = {
         num: 4,
         title: "الرعاية والعلاج",
         subtitle: "الخيارات العلاجية والعناية الصحية",
-        thumb: "file_0000000022cc91f491d5417396881ce9.png",
+        thumb: "file_000000008de492109d7c3c514d9ec3a7.png",
         videoId: "wB9PLF0uSxI",
         preTest: [
             { q: "أي من التدابير التالية يُعد جزءاً من الرعاية الصحية للمرأة المصابة بمتلازمة تكيس المبايض؟", options: ["إهمال الأعراض وعدم مراجعة الطبيب.", "اتباع نظام غذائي متوازن وممارسة النشاط البدني بانتظام.", "الاعتماد على الأدوية دون الالتزام بالتوجيهات الصحية.", "تجنب النشاط البدني بصورة تامة."], correct: 1 },
@@ -132,7 +124,7 @@ const unitsData = {
         num: 5,
         title: "التأثيرات الهرمونية",
         subtitle: "الهرمونات والغدد الصماء",
-        thumb: "file_0000000043b092108c48b196ae06652f.png",
+        thumb: "file_0000000066349210a54643e078620c33.png",
         videoId: "5RCGPHGNI4A",
         preTest: [
             { q: "هل يمكن أن تؤثر متلازمة تكيس المبايض في الحالة النفسية ونوعية حياة المرأة؟", options: ["لا", "في بعض الأحيان", "نعم"], correct: 2 },
@@ -148,7 +140,7 @@ const unitsData = {
         num: 6,
         title: "المعرفة بالجانب الأيضي",
         subtitle: "مقاومة الإنسولين والمخاطر الأيضية",
-        thumb: "file_0000000022cc91f491d5417396881ce9.png",
+        thumb: "file_0000000017309210a3c6c0476e513dbf.png",
         videoId: "zk7ST7yrr60",
         preTest: [
             { q: "هل ترتبط مقاومة الإنسولين لدى النساء المصابات بمتلازمة تكيس المبايض بزيادة خطر الإصابة بمرض السكري من النوع الثاني؟", options: ["لا", "نعم"], correct: 1 },
@@ -167,11 +159,40 @@ for (let i = 1; i <= 6; i++) {
 let currentUnit = 0, player = null;
 
 // ==========================================
-// 4. الدوال العامة (مربوطة بـ window)
+// 4. الدوال العامة والمشاركة والرجوع
 // ==========================================
 window.toggleSidebar = () => document.getElementById('sidebar').classList.toggle('active');
 window.toggleDarkMode = () => document.body.classList.toggle('dark-mode');
 window.logout = () => { localStorage.clear(); window.location.href = "index.html"; };
+
+window.sharePageUrl = function(title) {
+    const url = window.location.href;
+    if (navigator.share) {
+        navigator.share({ title: title || 'NURSEED', url: url }).catch(console.error);
+    } else {
+        navigator.clipboard.writeText(url);
+        alert("✅ تم نسخ رابط الصفحة بنجاح!\n" + url);
+    }
+};
+
+window.shareUnitLink = function(unitId) {
+    const u = unitsData[unitId];
+    const baseUrl = window.location.origin + window.location.pathname;
+    const shareUrl = `${baseUrl}#unit-${unitId}`;
+    const text = `🌟 وحدة (${u.num}): ${u.title} - متلازمة تكيس المبايض الأيضي على منصة NURSEED\n${shareUrl}`;
+    if (navigator.share) {
+        navigator.share({ title: `وحدة ${u.title} | NURSEED`, text: text, url: shareUrl }).catch(console.error);
+    } else {
+        navigator.clipboard.writeText(text);
+        alert("✅ تم نسخ رابط الوحدة بنجاح!\n" + shareUrl);
+    }
+};
+
+window.shareCurrentUnitFromPopup = function() {
+    if (currentUnit >= 1 && currentUnit <= 6) {
+        window.shareUnitLink(currentUnit);
+    }
+};
 
 // ==========================================
 // 5. الاستبيان
@@ -262,7 +283,7 @@ window.prevSurveyAxis = function() {
 };
 
 // ==========================================
-// 6. الوحدات
+// 6. الوحدات الستة
 // ==========================================
 function renderUnits() {
     const grid = document.getElementById('unitsGrid');
@@ -274,7 +295,10 @@ function renderUnits() {
             <img src="${u.thumb}" class="unit-thumb" alt="${u.title}">
             <h3>${u.title}</h3>
             <p>${u.subtitle}</p>
-            <button class="start-btn" onclick="openUnit(${i})"><i class="fas fa-play"></i> بدء الوحدة</button>
+            <div class="unit-card-actions">
+                <button class="start-btn" onclick="openUnit(${i})"><i class="fas fa-play"></i> بدء الوحدة</button>
+                <button class="share-unit-btn" title="مشاركة رابط الوحدة" onclick="shareUnitLink(${i})"><i class="fas fa-share-alt"></i></button>
+            </div>
         </div>`;
     }
     grid.innerHTML = html;
@@ -321,7 +345,7 @@ window.submitPreTest = async function() {
 
     document.getElementById('preTestSection').style.display = 'none';
     document.getElementById('videoSection').style.display = 'block';
-    document.getElementById('popupTitle').innerText = `${u.title}: ${u.subtitle}`;
+    document.getElementById('popupTitle').innerText = `${u.title} - متلازمة تكيس المبايض الأيضي`;
     startYoutube(u.videoId);
 };
 
