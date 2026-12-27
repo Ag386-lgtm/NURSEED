@@ -19,7 +19,6 @@ const db = getFirestore(app);
 const userName = localStorage.getItem('userName') || localStorage.getItem('userFullName');
 if (!userName) window.location.href = "index.html";
 
-// تطبيع الاسم لمنع التكرار
 function normalizeName(name) {
     return name.trim().replace(/\s+/g, ' ').replace(/\s/g, '_').toLowerCase();
 }
@@ -58,10 +57,8 @@ async function saveToFirebase(extra) {
             ...extra,
             lastUpdate: new Date().toISOString()
         }, { merge: true });
-        console.log("✅ تم الحفظ في Firebase:", Object.keys(extra).join(", "));
         flushPendingSync();
     } catch (e) {
-        console.warn("⚠️ تم الحفظ محلياً وسيتم المزامنة تلقائياً:", e.message);
         enqueueSync(extra);
     }
 }
@@ -69,7 +66,7 @@ async function saveToFirebase(extra) {
 window.addEventListener('online', flushPendingSync);
 
 // ==========================================
-// 3. الاستبيان الديموغرافي (محورين)
+// 3. الاستبيان الديموغرافي
 // ==========================================
 const surveyAxes = [
     {
@@ -96,7 +93,7 @@ const surveyAxes = [
             { id: "q13", text: "13. هل يوجد تاريخ عائلي للإصابة بمتلازمة تكيس المبايض الأيضي؟", type: "options", options: ["نعم", "لا"] },
             { id: "q14", text: "14. هل تم تشخيصك سابقاً بمتلازمة تكيس المبايض الأيضي من قبل طبيب؟", type: "options", options: ["نعم", "لا"] },
             { id: "q15", text: "15. هل سمعت من قبل عن متلازمة تكيس المبايض الأيضي؟", type: "options", options: ["نعم", "لا"] },
-            { id: "q16", text: "16. إذا كانت الإجابة نعم، فما مصدر معلوماتك عن متلازمة تكيس المبايض الأيضي؟ (يمكن اختيار أكثر من إجابة)", type: "multi", options: ["مواقع التواصل الاجتماعي", "الإنترنت", "الطبيب أو الكادر الصحي", "المحاضرات الدراسية", "الأهل أو الصديقات", "مصدر آخر"] }
+            { id: "q16", text: "16. إذا كانت الإجابة نعم، فما مصدر معلوماتك عن متلازمة تكيس المبايض الأيضي؟", type: "multi", options: ["مواقع التواصل الاجتماعي", "الإنترنت", "الطبيب أو الكادر الصحي", "المحاضرات الدراسية", "الأهل أو الصديقات", "مصدر آخر"] }
         ]
     }
 ];
@@ -180,9 +177,19 @@ for (let i = 1; i <= 6; i++) unitsData[i].postTest = JSON.parse(JSON.stringify(u
 let currentUnit = 0, player = null;
 
 // ==========================================
-// 5. الدوال العامة والمشاركة
+// 5. الدوال العامة + إخفاء/إظهار القائمة الجانبية
 // ==========================================
-window.toggleSidebar = () => document.getElementById('sidebar').classList.toggle('active');
+window.toggleSidebar = () => {
+    const sb = document.getElementById('sidebar');
+    const mc = document.querySelector('.main-content');
+    if (window.innerWidth > 900) {
+        sb.classList.toggle('collapsed');
+        mc.classList.toggle('expanded');
+    } else {
+        sb.classList.toggle('active');
+    }
+};
+
 window.toggleDarkMode = () => document.body.classList.toggle('dark-mode');
 window.logout = () => { localStorage.clear(); window.location.href = "index.html"; };
 
@@ -194,14 +201,14 @@ window.sharePageUrl = function(title) {
 window.shareUnitLink = function(unitId) {
     const u = unitsData[unitId];
     const shareUrl = `${window.location.origin + window.location.pathname}#unit-${unitId}`;
-    const text = `🌟 وحدة (${u.num}): ${u.title} - متلازمة تكيس المبايض الأيضي على منصة NURSEED\n${shareUrl}`;
+    const text = `🌟 وحدة (${u.num}): ${u.title} - متلازمة تكيس المبايض الأيضي\n${shareUrl}`;
     if (navigator.share) navigator.share({ title: `وحدة ${u.title}`, text, url: shareUrl }).catch(console.error);
     else { navigator.clipboard.writeText(text); alert("✅ تم نسخ رابط الوحدة!"); }
 };
 window.shareCurrentUnitFromPopup = () => { if (currentUnit) window.shareUnitLink(currentUnit); };
 
 // ==========================================
-// 6. الاستبيان (مع الإخفاء التلقائي)
+// 6. الاستبيان
 // ==========================================
 function renderSurveyAxis() {
     const axis = surveyAxes[currentSurveyAxis];
@@ -295,26 +302,76 @@ window.prevSurveyAxis = function() {
 };
 
 // ==========================================
-// 7. الوحدات الستة
+// 7. الوحدات الستة + شارة الإكمال + المراجعة
 // ==========================================
 function renderUnits() {
     const grid = document.getElementById('unitsGrid');
+    let completed = JSON.parse(localStorage.getItem('pmos_completed')) || [];
     let html = "";
     for (let i = 1; i <= 6; i++) {
         const u = unitsData[i];
-        html += `<div class="unit-card" id="unit-${i}">
+        const isDone = completed.includes(i);
+        html += `<div class="unit-card ${isDone ? 'completed' : ''}" id="unit-${i}">
             <div class="unit-num-badge">${u.num}</div>
+            ${isDone ? `<div class="unit-completed-badge"><i class="fas fa-check-circle"></i> مكتملة</div>` : ''}
             <img src="${u.thumb}" class="unit-thumb" alt="${u.title}">
             <h3>${u.title}</h3>
             <p>${u.subtitle}</p>
             <div class="unit-card-actions">
-                <button class="start-btn" onclick="openUnit(${i})"><i class="fas fa-play"></i> بدء الوحدة</button>
+                <button class="start-btn" onclick="${isDone ? `reviewCompletedUnit(${i})` : `openUnit(${i})`}">
+                    <i class="fas ${isDone ? 'fa-eye' : 'fa-play'}"></i> ${isDone ? 'عرض النتيجة والمراجعة' : 'بدء الوحدة'}
+                </button>
                 <button class="share-unit-btn" title="مشاركة رابط الوحدة" onclick="shareUnitLink(${i})"><i class="fas fa-share-alt"></i></button>
             </div>
         </div>`;
     }
     grid.innerHTML = html;
 }
+
+// ✅ عرض مراجعة الوحدة المكتملة (الإجابات الصحيحة والخاطئة) دون إعادة الحل
+window.reviewCompletedUnit = function(unitId) {
+    currentUnit = unitId;
+    const u = unitsData[unitId];
+    const allPost = JSON.parse(localStorage.getItem('postTests')) || {};
+    const record = allPost[unitId];
+
+    document.getElementById('preTestSection').style.display = 'none';
+    document.getElementById('videoSection').style.display = 'none';
+    document.getElementById('postTestSection').style.display = 'none';
+    document.getElementById('resultSection').style.display = 'block';
+    document.getElementById('nextBtn').style.display = 'none';
+
+    const resultText = document.getElementById('resultText');
+    if (!record) {
+        resultText.innerHTML = `<p style="color:var(--error);">لم يتم العثور على نتائج محفوظة لهذه الوحدة.</p>`;
+        document.getElementById('unitPopup').style.display = 'flex';
+        return;
+    }
+
+    let html = `<div style="text-align:center; margin-bottom:15px;">
+        <span class="axis-title-pill"><i class="fas fa-award"></i> مراجعة وحدة: ${u.title}</span>
+        <p style="margin-top:10px; font-size:1.15em; font-weight:700; color:var(--primary-dark);">
+            درجتك السابقة: ${record.score} من ${record.total}
+        </p>
+    </div>`;
+
+    u.postTest.forEach((q, idx) => {
+        const userAns = record.answers[idx];
+        const isCorrect = userAns === q.correct;
+        html += `<div class="review-item ${isCorrect ? 'correct' : 'wrong'}">
+            <div style="font-weight:700; color:var(--primary-dark); margin-bottom:6px;">${idx+1}. ${q.q}</div>
+            <div style="color:${isCorrect ? '#1b5e20' : '#b71c1c'}; font-weight:600;">
+                ${isCorrect ? '✅' : '❌'} إجابتك: ${q.options[userAns] !== undefined ? q.options[userAns] : 'لم تتم الإجابة'}
+            </div>`;
+        if (!isCorrect) {
+            html += `<div style="color:#2e7d32; font-weight:700; margin-top:4px;">✔️ الإجابة الصحيحة: ${q.options[q.correct]}</div>`;
+        }
+        html += `</div>`;
+    });
+
+    resultText.innerHTML = html;
+    document.getElementById('unitPopup').style.display = 'flex';
+};
 
 window.openUnit = function(unitId) {
     currentUnit = unitId;
@@ -424,12 +481,15 @@ window.submitPostTest = async function() {
     if (mistakes.length) msg += `<div style="background:#fff3cd; padding:12px; border-radius:10px; color:#856404; text-align:right; font-size:0.92em;"><strong>ملاحظات:</strong><br>${mistakes.join('<br>')}</div>`;
     document.getElementById('resultText').innerHTML = msg;
 
+    renderUnits();
     updateProgress();
+
     const nextBtn = document.getElementById('nextBtn');
     if (currentUnit < 6) {
         nextBtn.style.display = 'inline-flex';
         nextBtn.innerText = "الانتقال للوحدة التالية";
     } else {
+        // ✅ بعد إكمال الوحدة السادسة مباشرة: زر استلام الشهادة (تم حذف أسئلة الاتجاهات)
         nextBtn.style.display = 'none';
         document.getElementById('resultText').innerHTML += `
             <p style="margin-top:15px; font-weight:700; color:var(--success);">🎓 أكملت جميع الوحدات الستة بنجاح!</p>
