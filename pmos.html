@@ -9,6 +9,54 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://www.youtube.com/iframe_api"></script>
+
+    <style>
+        /* تنسيق دليل الاستخدام المتسلسل */
+        .guide-flow {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: stretch;
+            margin-top: 15px;
+        }
+        .guide-step-card {
+            flex: 1 1 210px;
+            background: #faf5ff;
+            border: 2px solid #e1bee7;
+            border-radius: 16px;
+            padding: 16px;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(91,23,138,0.06);
+            transition: 0.25s;
+        }
+        .guide-step-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 22px rgba(91,23,138,0.15);
+        }
+        .guide-step-card .g-num {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: linear-gradient(135deg, #4a148c, #9c27b0);
+            color: #fff; font-weight: 800;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 10px; font-size: 0.95em;
+        }
+        .guide-step-card h4 { color: var(--primary-dark); margin-bottom: 6px; font-size: 1.05em; }
+        .guide-step-card p { color: var(--text-light); font-size: 0.9em; margin: 0; }
+        .guide-step-card .g-arrow {
+            position: absolute; top: 50%; left: -14px; transform: translateY(-50%);
+            font-size: 1.4em; color: var(--primary);
+            display: none;
+        }
+        @media (min-width: 1024px) {
+            .guide-step-card:not(:last-child) .g-arrow { display: block; }
+        }
+        @media (max-width: 1023px) {
+            .guide-step-card .g-arrow {
+                display: block; position: static; transform: none; margin-top: 8px; text-align: center;
+            }
+        }
+    </style>
 </head>
 <body class="dashboard-body">
     <button class="toggle-sidebar" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
@@ -26,10 +74,8 @@
     </aside>
 
     <main class="main-content">
-        <!-- الصورة العلوية الثابتة -->
         <img src="file_00000000953c91f4ab5a1c5caf052c09.png" alt="هيدر متلازمة تكيس المبايض الأيضي" class="static-question-banner">
 
-        <!-- شريط أزرار الرجوع والمشاركة -->
         <div class="page-actions-bar">
             <a href="welcome.html" class="action-pill-btn btn-back-page">
                 <i class="fas fa-arrow-right"></i> الرجوع للرئيسية
@@ -51,16 +97,50 @@
             <div class="progress-bar-custom"><div class="progress-fill-custom" id="progressFill"></div></div>
         </div>
 
-        <!-- صندوق الترحيب داخل الوحدات الستة -->
-        <div id="unitsWelcomeBox" class="welcome-units-box" style="display:none;">
-            <div>
-                <h2><i class="fas fa-star"></i> أهلاً وسهلاً بك في مسار متلازمة تكيس المبايض الأيضي (PMOS)!</h2>
-                <p>رحلة تعليمية تفاعلية من 6 وحدات متكاملة: ابدأ بكل وحدة باختبار قبلي، شاهد الفيديو التعليمي كاملاً، ثم أجب عن الاختبار البعدي لتجمع نقاطك وتحصل على شهادة الإنجاز.</p>
+        <!-- دليل استخدام الوحدات خطوة بخطوة -->
+        <div class="content-section">
+            <div class="section-header-pill"><i class="fas fa-info-circle"></i> تعليمات استخدام الوحدات والحصول على الشهادة النهائية</div>
+            <p style="color:var(--text-light); margin-bottom:12px;">اتبع الخطوات التالية بالترتيب لإكمال جميع الوحدات والحصول على شهادة الإنجاز:</p>
+            <div class="guide-flow">
+                <div class="guide-step-card">
+                    <div class="g-num">1</div>
+                    <h4>ابدأ الوحدة</h4>
+                    <p>اضغط على زر <strong>"بدء الوحدة"</strong> في البطاقة التي ترغب بدراستها.</p>
+                    <i class="fas fa-arrow-left g-arrow"></i>
+                </div>
+                <div class="guide-step-card">
+                    <div class="g-num">2</div>
+                    <h4>الاختبار القبلي</h4>
+                    <p>أجب عن أسئلة قصيرة تقيس معرفتك السابقة قبل مشاهدة الفيديو.</p>
+                    <i class="fas fa-arrow-left g-arrow"></i>
+                </div>
+                <div class="guide-step-card">
+                    <div class="g-num">3</div>
+                    <h4>شاهد الفيديو</h4>
+                    <p>شاهد الفيديو التعليمي كاملاً حتى النهاية لفتح الاختبار البعدي.</p>
+                    <i class="fas fa-arrow-left g-arrow"></i>
+                </div>
+                <div class="guide-step-card">
+                    <div class="g-num">4</div>
+                    <h4>الاختبار البعدي</h4>
+                    <p>أجب عن الأسئلة النهائية للوحدة، وستظهر لك درجتك فوراً.</p>
+                    <i class="fas fa-arrow-left g-arrow"></i>
+                </div>
+                <div class="guide-step-card">
+                    <div class="g-num">5</div>
+                    <h4>مراجعة الإجابات</h4>
+                    <p>بعد إكمال الوحدة تظهر شارة <strong>"مكتملة"</strong>، ويمكنك مراجعة إجاباتك أو مشاهدة الفيديو مجدداً بحرية.</p>
+                    <i class="fas fa-arrow-left g-arrow"></i>
+                </div>
+                <div class="guide-step-card">
+                    <div class="g-num">6</div>
+                    <h4>احصل على الشهادة</h4>
+                    <p>عند إكمال الوحدات الستة، اضغط على زر <strong>"استلام الشهادة الآن"</strong> لتحميلها ومشاركتها.</p>
+                </div>
             </div>
-            <i class="fas fa-award" style="font-size:3em; color:#ffd54f;"></i>
         </div>
 
-        <!-- الاستبيان الديموغرافي بمحورين -->
+        <!-- الاستبيان الديموغرافي -->
         <div id="surveyContainer" class="survey-wrapper" style="display:none;">
             <div class="axis-title-pill"><i class="fas fa-user"></i> القسم الأول: المعلومات العامة</div>
             <div id="surveyAxisContainer"></div>
@@ -70,22 +150,13 @@
             </div>
         </div>
 
-        <!-- شبكة الوحدات الستة -->
+        <!-- شبكة الوحدات -->
         <div id="unitsGrid" class="units-grid" style="display:none;"></div>
     </main>
 
-    <!-- نافذة الوحدة -->
     <div id="unitPopup" class="modal-overlay">
         <div class="modal-box">
             <span class="close-btn" onclick="closePopup()">&times;</span>
-
-            <!-- شريط مشاركة داخل نافذة الوحدة -->
-            <div style="display:flex; justify-content:flex-start; margin-bottom:12px;">
-                <button class="action-pill-btn btn-share-page" style="padding:8px 18px; font-size:0.88em;" onclick="shareCurrentUnitFromPopup()">
-                    <i class="fas fa-share-alt"></i> مشاركة رابط هذه الوحدة
-                </button>
-            </div>
-
             <div id="preTestSection">
                 <div class="axis-title-pill" id="preTestTitle">الاختبار القبلي</div>
                 <p style="margin-bottom:15px; color:var(--text-light);">اختاري إجابة واحدة لكل سؤال حسب معلوماتك الحالية.</p>
