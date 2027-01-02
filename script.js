@@ -103,7 +103,7 @@ let surveyAnswersStore = JSON.parse(localStorage.getItem('surveyAnswers')) || {}
 const HIDDEN_IF_SINGLE = ["q10", "q11", "q12", "q12b"];
 
 // ==========================================
-// 4. الوحدات الستة بالصور الجديدة
+// 4. الوحدات الستة
 // ==========================================
 const unitsData = {
     1: {
@@ -208,7 +208,7 @@ window.shareUnitLink = function(unitId) {
 window.shareCurrentUnitFromPopup = () => { if (currentUnit) window.shareUnitLink(currentUnit); };
 
 // ==========================================
-// 6. الاستبيان (الشرطية الذكية)
+// 6. الاستبيان (مصحح جذرياً: بدون إعادة رسم تفقد النصوص)
 // ==========================================
 function shouldHideQuestion(qId) {
     const isSingle = surveyAnswersStore.q4 === "عزباء";
@@ -218,18 +218,30 @@ function shouldHideQuestion(qId) {
     return false;
 }
 
+// ✅ تطبيق الإخفاء/الإظهار بدون إعادة بناء المحور
+function applyConditionalVisibility() {
+    const axis = surveyAxes[currentSurveyAxis];
+    axis.questions.forEach(q => {
+        const card = document.getElementById(`card_${q.id}`);
+        if (!card) return;
+        if (shouldHideQuestion(q.id)) {
+            card.style.display = 'none';
+        } else {
+            card.style.display = 'block';
+        }
+    });
+}
+
 function renderSurveyAxis() {
     const axis = surveyAxes[currentSurveyAxis];
     const container = document.getElementById('surveyAxisContainer');
     let html = `<h3 style="color:var(--primary); margin-bottom:15px; font-weight:700;">${axis.title}</h3>`;
 
     axis.questions.forEach((q) => {
-        if (shouldHideQuestion(q.id)) return;
-
-        html += `<div class="question-card"><div class="question-label"><span class="q-badge"><i class="fas fa-question"></i></span>${q.text}</div>`;
+        html += `<div class="question-card" id="card_${q.id}"><div class="question-label"><span class="q-badge"><i class="fas fa-question"></i></span>${q.text}</div>`;
         if (q.type === "text" || q.type === "number") {
             const val = surveyAnswersStore[q.id] || "";
-            html += `<input type="${q.type}" id="s_${q.id}" value="${val}" placeholder="أدخل الإجابة هنا...">`;
+            html += `<input type="${q.type}" id="s_${q.id}" value="${val}" placeholder="أدخل الإجابة هنا..." oninput="saveSurveyInput('${q.id}', this.value)">`;
         } else if (q.type === "options") {
             html += `<div class="options-grid">`;
             q.options.forEach((opt) => {
@@ -250,23 +262,48 @@ function renderSurveyAxis() {
     });
 
     container.innerHTML = html;
+
+    // ✅ إخفاء الأسئلة الشرطية فوراً بعد الرسم الأولي
+    applyConditionalVisibility();
+
     document.getElementById('surveyPrevBtn').style.display = currentSurveyAxis === 0 ? 'none' : 'inline-flex';
     document.getElementById('surveyNextBtn').innerHTML = currentSurveyAxis === 0 ? 'التالي إلى المحور الثاني <i class="fas fa-arrow-left"></i>' : 'إرسال الاستبيان وفتح الوحدات <i class="fas fa-check"></i>';
 }
+
+// ✅ حفظ فوري لأي حقل نصي/رقمي أثناء الكتابة
+window.saveSurveyInput = function(qId, value) {
+    surveyAnswersStore[qId] = value;
+    localStorage.setItem('surveyAnswers', JSON.stringify(surveyAnswersStore));
+};
 
 window.selectSurveyOption = function(qId, inputEl) {
     const qObj = findSurveyQuestion(qId);
     const parentLabel = inputEl.closest('label');
     if (qObj.type === 'options') {
+        // إزالة التحديد عن بقية الخيارات في نفس السؤال فقط
         parentLabel.parentElement.querySelectorAll('.option-pill').forEach(l => l.classList.remove('selected'));
         parentLabel.classList.add('selected');
         surveyAnswersStore[qId] = inputEl.value;
 
+        // تنظيف الإجابات عند تغيير الاختيارات الشرطية
         if (qId === 'q4' && inputEl.value === 'عزباء') {
-            HIDDEN_IF_SINGLE.forEach(id => delete surveyAnswersStore[id]);
+            HIDDEN_IF_SINGLE.forEach(id => {
+                delete surveyAnswersStore[id];
+                // إزالة أي اختيار سابق مخفي
+                const card = document.getElementById(`card_${id}`);
+                if (card) card.querySelectorAll('input').forEach(inp => inp.checked = false);
+            });
         }
-        if (qId === 'q12' && inputEl.value !== 'نعم') delete surveyAnswersStore['q12b'];
-        if (qId === 'q15' && inputEl.value !== 'نعم') delete surveyAnswersStore['q16'];
+        if (qId === 'q12' && inputEl.value !== 'نعم') {
+            delete surveyAnswersStore['q12b'];
+            const card = document.getElementById('card_q12b');
+            if (card) card.querySelectorAll('input').forEach(inp => inp.checked = false);
+        }
+        if (qId === 'q15' && inputEl.value !== 'نعم') {
+            delete surveyAnswersStore['q16'];
+            const card = document.getElementById('card_q16');
+            if (card) card.querySelectorAll('input').forEach(inp => inp.checked = false);
+        }
     } else {
         parentLabel.classList.toggle('selected', inputEl.checked);
         let arr = surveyAnswersStore[qId] || [];
@@ -275,7 +312,9 @@ window.selectSurveyOption = function(qId, inputEl) {
         surveyAnswersStore[qId] = arr;
     }
     localStorage.setItem('surveyAnswers', JSON.stringify(surveyAnswersStore));
-    renderSurveyAxis();
+
+    // ✅ تطبيق الإخفاء/الإظهار فقط، بدون إعادة رسم المحور
+    applyConditionalVisibility();
 };
 
 function findSurveyQuestion(qId) {
@@ -292,6 +331,7 @@ function collectCurrentAxisValues() {
             if (el) surveyAnswersStore[q.id] = el.value.trim();
         }
     });
+    localStorage.setItem('surveyAnswers', JSON.stringify(surveyAnswersStore));
 }
 
 window.nextSurveyAxis = async function() {
@@ -470,7 +510,6 @@ function startYoutube(videoId, allowFreeWatch = false) {
             },
             events: {
                 'onStateChange': async (ev) => {
-                    // ✅ تسجيل بدء مشاهدة الفيديو
                     if (ev.data === YT.PlayerState.PLAYING) {
                         let videoState = JSON.parse(localStorage.getItem('videoWatched')) || {};
                         if (!videoState[currentUnit]) {
@@ -479,7 +518,6 @@ function startYoutube(videoId, allowFreeWatch = false) {
                             await saveToFirebase({ videoWatched: videoState });
                         }
                     }
-                    // ✅ تسجيل إكمال مشاهدة الفيديو
                     if (currentMode === 'full' && ev.data === YT.PlayerState.ENDED) {
                         let videoState = JSON.parse(localStorage.getItem('videoWatched')) || {};
                         videoState[currentUnit] = 'completed';
