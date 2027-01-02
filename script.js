@@ -66,7 +66,7 @@ async function saveToFirebase(extra) {
 window.addEventListener('online', flushPendingSync);
 
 // ==========================================
-// 3. الاستبيان الديموغرافي (مع الأسئلة الشرطية)
+// 3. الاستبيان الديموغرافي
 // ==========================================
 const surveyAxes = [
     {
@@ -174,7 +174,7 @@ const unitsData = {
 };
 for (let i = 1; i <= 6; i++) unitsData[i].postTest = JSON.parse(JSON.stringify(unitsData[i].preTest));
 
-let currentUnit = 0, player = null, currentMode = 'full'; // full | review | video
+let currentUnit = 0, player = null, currentMode = 'full';
 
 // ==========================================
 // 5. الدوال العامة والمشاركة
@@ -212,11 +212,8 @@ window.shareCurrentUnitFromPopup = () => { if (currentUnit) window.shareUnitLink
 // ==========================================
 function shouldHideQuestion(qId) {
     const isSingle = surveyAnswersStore.q4 === "عزباء";
-    // إخفاء أسئلة الحمل والإجهاض وموانع الحمل للعزباء
     if (isSingle && HIDDEN_IF_SINGLE.includes(qId)) return true;
-    // إخفاء سؤال نوع مانع الحمل إذا لم تختر "نعم"
     if (qId === "q12b" && surveyAnswersStore.q12 !== "نعم") return true;
-    // إخفاء سؤال مصدر المعلومات إذا لم تختر "نعم"
     if (qId === "q16" && surveyAnswersStore.q15 !== "نعم") return true;
     return false;
 }
@@ -265,7 +262,6 @@ window.selectSurveyOption = function(qId, inputEl) {
         parentLabel.classList.add('selected');
         surveyAnswersStore[qId] = inputEl.value;
 
-        // تنظيف الإجابات عند تغيير الاختيارات الشرطية
         if (qId === 'q4' && inputEl.value === 'عزباء') {
             HIDDEN_IF_SINGLE.forEach(id => delete surveyAnswersStore[id]);
         }
@@ -279,8 +275,6 @@ window.selectSurveyOption = function(qId, inputEl) {
         surveyAnswersStore[qId] = arr;
     }
     localStorage.setItem('surveyAnswers', JSON.stringify(surveyAnswersStore));
-
-    // إعادة رسم المحور الحالي فوراً لتطبيق الإخفاء/الإظهار الشرطي
     renderSurveyAxis();
 };
 
@@ -310,7 +304,13 @@ window.nextSurveyAxis = async function() {
         localStorage.setItem('surveyAnswers', JSON.stringify(surveyAnswersStore));
         localStorage.setItem('surveyDone', 'true');
         await saveToFirebase({ surveyDone: 'true', surveyAnswers: surveyAnswersStore });
+
+        // ✅ إخفاء الاستبيان والرسالة، وإظهار التعليمات والوحدات
         document.getElementById('surveyContainer').style.display = 'none';
+        const preNotice = document.getElementById('preSurveyNotice');
+        if (preNotice) preNotice.style.display = 'none';
+        const guideSection = document.getElementById('unitsGuideSection');
+        if (guideSection) guideSection.style.display = 'block';
         document.getElementById('unitsGrid').style.display = 'grid';
         renderUnits();
         updateProgress();
@@ -349,7 +349,6 @@ function renderUnits() {
     grid.innerHTML = html;
 }
 
-// ✅ عرض المراجعة (الإجابات الصحيحة والخاطئة) دون إعادة حل + زر مشاهدة الفيديو
 window.reviewCompletedUnit = function(unitId) {
     currentUnit = unitId;
     currentMode = 'review';
@@ -398,7 +397,6 @@ window.reviewCompletedUnit = function(unitId) {
     document.getElementById('unitPopup').style.display = 'flex';
 };
 
-// ✅ مشاهدة الفيديو فقط للوحدة المكتملة (دون إعادة اختبار)
 window.watchCompletedUnitVideo = function(unitId) {
     currentUnit = unitId;
     currentMode = 'video';
@@ -568,17 +566,28 @@ function updateProgress() {
 }
 
 // ==========================================
-// 8. التشغيل عند فتح الصفحة
+// 8. التشغيل عند فتح الصفحة (مع إدارة الرسالة والتعليمات)
 // ==========================================
 window.onload = function() {
-    if (!document.getElementById('surveyContainer')) return;
+    const surveyContainer = document.getElementById('surveyContainer');
+    const unitsGrid = document.getElementById('unitsGrid');
+    const guideSection = document.getElementById('unitsGuideSection');
+    const preNotice = document.getElementById('preSurveyNotice');
+
+    if (!surveyContainer) return;
+
     if (localStorage.getItem('surveyDone') === 'true') {
-        document.getElementById('surveyContainer').style.display = 'none';
-        document.getElementById('unitsGrid').style.display = 'grid';
+        surveyContainer.style.display = 'none';
+        if (preNotice) preNotice.style.display = 'none';
+        if (guideSection) guideSection.style.display = 'block';
+        unitsGrid.style.display = 'grid';
         renderUnits();
         updateProgress();
     } else {
-        document.getElementById('surveyContainer').style.display = 'block';
+        surveyContainer.style.display = 'block';
+        if (preNotice) preNotice.style.display = 'block';
+        if (guideSection) guideSection.style.display = 'none';
+        unitsGrid.style.display = 'none';
         renderSurveyAxis();
     }
 };
