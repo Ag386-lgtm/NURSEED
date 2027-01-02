@@ -56,6 +56,32 @@
                 display: block; position: static; transform: none; margin-top: 8px; text-align: center;
             }
         }
+
+        /* رسالة ما قبل الاستبيان */
+        .pre-survey-notice {
+            background: linear-gradient(135deg, #ede7f6, #f3e5f5);
+            border: 2px dashed #7b1fa2;
+            border-radius: 20px;
+            padding: 24px 28px;
+            text-align: center;
+            margin-bottom: 22px;
+            box-shadow: 0 6px 18px rgba(91,23,138,0.08);
+        }
+        .pre-survey-notice i {
+            font-size: 2.4em;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: block;
+        }
+        .pre-survey-notice h3 {
+            color: var(--primary-dark);
+            font-size: 1.3em;
+            margin-bottom: 8px;
+        }
+        .pre-survey-notice p {
+            color: var(--text-light);
+            font-size: 1em;
+        }
     </style>
 </head>
 <body class="dashboard-body">
@@ -97,8 +123,15 @@
             <div class="progress-bar-custom"><div class="progress-fill-custom" id="progressFill"></div></div>
         </div>
 
-        <!-- دليل استخدام الوحدات خطوة بخطوة -->
-        <div class="content-section">
+        <!-- رسالة إرشادية تظهر قبل إكمال الاستبيان فقط -->
+        <div id="preSurveyNotice" class="pre-survey-notice" style="display:none;">
+            <i class="fas fa-clipboard-list"></i>
+            <h3>الخطوة الأولى: إكمال المعلومات الديموغرافية</h3>
+            <p>يرجى أولاً الإجابة على أسئلة المعلومات الديموغرافية في الأسفل، وبعد إكمالها ستظهر لك الوحدات التعليمية الستة وتعليمات الاستخدام.</p>
+        </div>
+
+        <!-- دليل استخدام الوحدات (يظهر بعد إكمال الاستبيان فقط) -->
+        <div id="unitsGuideSection" class="content-section" style="display:none;">
             <div class="section-header-pill"><i class="fas fa-info-circle"></i> تعليمات استخدام الوحدات والحصول على الشهادة النهائية</div>
             <p style="color:var(--text-light); margin-bottom:12px;">اتبع الخطوات التالية بالترتيب لإكمال جميع الوحدات والحصول على شهادة الإنجاز:</p>
             <div class="guide-flow">
