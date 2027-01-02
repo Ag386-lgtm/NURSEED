@@ -305,7 +305,6 @@ window.nextSurveyAxis = async function() {
         localStorage.setItem('surveyDone', 'true');
         await saveToFirebase({ surveyDone: 'true', surveyAnswers: surveyAnswersStore });
 
-        // ✅ إخفاء الاستبيان والرسالة، وإظهار التعليمات والوحدات
         document.getElementById('surveyContainer').style.display = 'none';
         const preNotice = document.getElementById('preSurveyNotice');
         if (preNotice) preNotice.style.display = 'none';
@@ -470,8 +469,23 @@ function startYoutube(videoId, allowFreeWatch = false) {
                 origin: window.location.origin
             },
             events: {
-                'onStateChange': (ev) => {
+                'onStateChange': async (ev) => {
+                    // ✅ تسجيل بدء مشاهدة الفيديو
+                    if (ev.data === YT.PlayerState.PLAYING) {
+                        let videoState = JSON.parse(localStorage.getItem('videoWatched')) || {};
+                        if (!videoState[currentUnit]) {
+                            videoState[currentUnit] = 'watching';
+                            localStorage.setItem('videoWatched', JSON.stringify(videoState));
+                            await saveToFirebase({ videoWatched: videoState });
+                        }
+                    }
+                    // ✅ تسجيل إكمال مشاهدة الفيديو
                     if (currentMode === 'full' && ev.data === YT.PlayerState.ENDED) {
+                        let videoState = JSON.parse(localStorage.getItem('videoWatched')) || {};
+                        videoState[currentUnit] = 'completed';
+                        localStorage.setItem('videoWatched', JSON.stringify(videoState));
+                        await saveToFirebase({ videoWatched: videoState });
+
                         document.getElementById('videoStatus').innerText = "✅ أكملت مشاهدة الفيديو! جاري فتح الاختبار البعدي...";
                         document.getElementById('videoStatus').style.color = "#2e7d32";
                         setTimeout(() => showPostTest(), 1000);
@@ -566,7 +580,7 @@ function updateProgress() {
 }
 
 // ==========================================
-// 8. التشغيل عند فتح الصفحة (مع إدارة الرسالة والتعليمات)
+// 8. التشغيل عند فتح الصفحة
 // ==========================================
 window.onload = function() {
     const surveyContainer = document.getElementById('surveyContainer');
