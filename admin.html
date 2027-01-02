@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم المدير | NURSEED</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="style_v2.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body { background: #f4f0fa; }
+        .admin-header {
+            background: linear-gradient(135deg, #3b0a5c, #5b178a);
+            color: #fff; padding: 22px 30px; border-radius: 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 15px; margin-bottom: 22px;
+            box-shadow: 0 8px 25px rgba(59,10,92,0.3);
+        }
+        .admin-header h1 { font-size: 1.6em; display: flex; align-items: center; gap: 10px; }
+        .admin-header .stats-pill {
+            background: rgba(255,255,255,0.15); padding: 8px 18px;
+            border-radius: 50px; font-weight: 700; font-size: 0.95em;
+        }
+        .toolbar {
+            display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; align-items: center;
+        }
+        .toolbar input[type="text"] {
+            flex: 1; min-width: 220px; padding: 12px 16px; border-radius: 12px;
+            border: 2px solid #d7bde2; font-size: 1em; outline: none;
+        }
+        .toolbar input:focus { border-color: var(--primary); }
+        .toolbar button {
+            padding: 12px 22px; border-radius: 12px; border: none; cursor: pointer;
+            font-weight: 700; font-size: 0.95em; display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-refresh { background: var(--primary); color: #fff; }
+        .btn-export { background: #2e7d32; color: #fff; }
+        .admin-table-wrap {
+            background: #fff; border-radius: 18px; padding: 15px;
+            box-shadow: var(--shadow); overflow-x: auto;
+        }
+        table.admin-table {
+            width: 100%; border-collapse: collapse; min-width: 1000px;
+        }
+        table.admin-table th, table.admin-table td {
+            padding: 12px 14px; text-align: right; border-bottom: 1px solid #f0e6f7;
+            font-size: 0.93em;
+        }
+        table.admin-table th {
+            background: linear-gradient(135deg, #4a148c, #7b1fa2);
+            color: #fff; font-weight: 700; position: sticky; top: 0; z-index: 2;
+        }
+        table.admin-table tr:hover td { background: #faf5ff; }
+        .status-done { color: #2e7d32; font-weight: 700; }
+        .status-pending { color: #c62828; font-weight: 700; }
+        .detail-btn {
+            background: #ede0f7; color: var(--primary-dark); border: none;
+            padding: 6px 14px; border-radius: 50px; cursor: pointer;
+            font-weight: 700; font-size: 0.85em;
+        }
+        .detail-btn:hover { background: var(--primary); color: #fff; }
+
+        /* نافذة تفاصيل الطالب */
+        .modal-detail {
+            display: none; position: fixed; inset: 0; background: rgba(20,5,35,0.88);
+            z-index: 3000; justify-content: center; align-items: flex-start;
+            padding: 25px; overflow-y: auto; backdrop-filter: blur(4px);
+        }
+        .detail-box {
+            background: #fff; border-radius: 22px; max-width: 900px; width: 100%;
+            padding: 28px; border: 3px solid var(--primary-light);
+            margin-top: 20px; margin-bottom: 20px;
+        }
+        .detail-box h2 { color: var(--primary-dark); margin-bottom: 15px; }
+        .detail-section-title {
+            background: linear-gradient(135deg, #4a148c, #7b1fa2);
+            color: #fff; padding: 8px 18px; border-radius: 50px;
+            display: inline-block; font-weight: 700; margin: 18px 0 12px;
+        }
+        .answer-row {
+            background: #fbf7ff; border-radius: 12px; padding: 12px 15px;
+            margin-bottom: 10px; border-right: 4px solid var(--primary-light);
+        }
+        .answer-row.correct { border-right-color: #2e7d32; background: #f1f8e9; }
+        .answer-row.wrong { border-right-color: #c62828; background: #ffebee; }
+        .close-detail {
+            position: absolute; top: 18px; left: 24px; font-size: 2em;
+            cursor: pointer; color: #aaa;
+        }
+    </style>
+</head>
+<body>
+
+    <div style="padding: 25px; max-width: 1400px; margin: auto;">
+
+        <div class="admin-header">
+            <h1><i class="fas fa-user-shield"></i> لوحة تحكم المدير - NURSEED</h1>
+            <div class="stats-pill" id="statsPill">جاري تحميل البيانات...</div>
+        </div>
+
+        <div class="toolbar">
+            <input type="text" id="searchInput" placeholder="🔍 ابحث باسم الطالب..." oninput="filterTable()">
+            <button class="btn-refresh" onclick="loadAllUsers()">
+                <i class="fas fa-sync-alt"></i> تحديث البيانات
+            </button>
+            <button class="btn-export" onclick="exportCSV()">
+                <i class="fas fa-file-csv"></i> تصدير Excel / CSV
+            </button>
+        </div>
+
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>الاسم الثلاثي</th>
+                        <th>تاريخ التسجيل</th>
+                        <th>الاستبيان</th>
+                        <th>الوحدات المكتملة</th>
+                        <th>النتيجة النهائية</th>
+                        <th>آخر تحديث</th>
+                        <th>التفاصيل</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    <tr><td colspan="8" style="text-align:center;">جاري التحميل...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- نافذة التفاصيل -->
+    <div id="detailModal" class="modal-detail">
+        <div class="detail-box" style="position:relative;">
+            <span class="close-detail" onclick="closeDetail()">&times;</span>
+            <div id="detailContent"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCoDLpvPnJ58aL8-pHwHtMBMgRdZY6NVgU",
+            authDomain: "nurseed-c2aa4.firebaseapp.com",
+            projectId: "nurseed-c2aa4",
+            storageBucket: "nurseed-c2aa4.firebasestorage.app",
+            messagingSenderId: "593899467317",
+            appId: "1:593899467317:web:ee5a1e029f0afeee70b77c"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let allUsers = [];
+
+        const unitTitles = [
+            "1. المعرفة العامة",
+            "2. الأعراض والعلامات",
+            "3. التشخيص والفحوصات",
+            "4. الرعاية والعلاج",
+            "5. التأثيرات الهرمونية",
+            "6. المعرفة بالجانب الأيضي"
+        ];
+
+        async function loadAllUsers() {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">جاري التحميل من Firebase...</td></tr>';
+            try {
+                const querySnapshot = await getDocs(collection(db, "nurseed_accounts"));
+                allUsers = [];
+                querySnapshot.forEach((doc) => {
+                    allUsers.push({ id: doc.id, ...doc.data() });
+                });
+                allUsers.sort((a, b) => (a.fullName || "").localeCompare(b.fullName || "", "ar"));
+                document.getElementById('statsPill').innerText = `إجمالي الطلاب: ${allUsers.length}`;
+                renderTable(allUsers);
+            } catch (e) {
+                console.error(e);
+                tbody.innerHTML = `<tr><td colspan="8" style="color:red; text-align:center;">خطأ في جلب البيانات: ${e.message}</td></tr>`;
+            }
+        }
+
+        function calcTotalScore(user) {
+            const post = user.postTests || {};
+            let score = 0, total = 0;
+            for (let i = 1; i <= 6; i++) {
+                if (post[i]) { score += post[i].score || 0; total += post[i].total || 0; }
+            }
+            return total ? `${score} / ${total}` : "-";
+        }
+
+        function renderTable(users) {
+            const tbody = document.getElementById('usersTableBody');
+            if (!users.length) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">لا يوجد طلاب مسجلون بعد.</td></tr>';
+                return;
+            }
+            let html = "";
+            users.forEach((u, idx) => {
+                const completedCount = (u.pmos_completed || []).length;
+                const surveyStatus = u.surveyDone === 'true'
+                    ? '<span class="status-done">✅ مكتمل</span>'
+                    : '<span class="status-pending">❌ غير مكتمل</span>';
+                const dateReg = u.createdAt ? new Date(u.createdAt).toLocaleDateString('ar-IQ') : "-";
+                const dateUpd = u.lastUpdate ? new Date(u.lastUpdate).toLocaleString('ar-IQ') : "-";
+
+                html += `<tr>
+                    <td>${idx + 1}</td>
+                    <td><strong>${u.fullName || u.id}</strong></td>
+                    <td>${dateReg}</td>
+                    <td>${surveyStatus}</td>
+                    <td>${completedCount} / 6</td>
+                    <td>${calcTotalScore(u)}</td>
+                    <td>${dateUpd}</td>
+                    <td><button class="detail-btn" onclick="showUserDetails('${u.id}')">عرض الإجابات</button></td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+
+        window.filterTable = function() {
+            const q = document.getElementById('searchInput').value.trim().toLowerCase();
+            const filtered = allUsers.filter(u => (u.fullName || u.id).toLowerCase().includes(q));
+            renderTable(filtered);
+        };
+
+        window.showUserDetails = function(docId) {
+            const u = allUsers.find(x => x.id === docId);
+            if (!u) return;
+
+            let html = `<h2><i class="fas fa-user-graduate"></i> ${u.fullName || u.id}</h2>
+                <p><strong>معرّف المستند:</strong> ${u.id}</p>
+                <p><strong>تاريخ التسجيل:</strong> ${u.createdAt || '-'}</p>`;
+
+            // الاستبيان الديموغرافي
+            html += `<div class="detail-section-title"><i class="fas fa-clipboard-list"></i> إجابات الاستبيان الديموغرافي</div>`;
+            const survey = u.surveyAnswers || {};
+            if (Object.keys(survey).length) {
+                Object.keys(survey).forEach(k => {
+                    const val = Array.isArray(survey[k]) ? survey[k].join(", ") : survey[k];
+                    html += `<div class="answer-row"><strong>${k}:</strong> ${val || 'لم يجب'}</div>`;
+                });
+            } else {
+                html += `<p style="color:#999;">لا توجد إجابات استبيان مسجلة.</p>`;
+            }
+
+            // الاختبارات القبلية والبعدية
+            const pre = u.preTests || {};
+            const post = u.postTests || {};
+            for (let i = 1; i <= 6; i++) {
+                if (pre[i] || post[i]) {
+                    html += `<div class="detail-section-title">${unitTitles[i-1]}</div>`;
+                    if (pre[i]) {
+                        html += `<div class="answer-row"><strong>الاختبار القبلي:</strong> ${pre[i].join(", ")}</div>`;
+                    }
+                    if (post[i]) {
+                        html += `<div class="answer-row correct">
+                            <strong>الاختبار البعدي:</strong> ${post[i].score} من ${post[i].total}<br>
+                            <span style="font-size:0.9em;">الإجابات: ${post[i].answers.join(", ")}</span>
+                        </div>`;
+                    }
+                }
+            }
+
+            document.getElementById('detailContent').innerHTML = html;
+            document.getElementById('detailModal').style.display = 'flex';
+        };
+
+        window.closeDetail = function() {
+            document.getElementById('detailModal').style.display = 'none';
+        };
+
+        window.exportCSV = function() {
+            if (!allUsers.length) { alert("لا توجد بيانات للتصدير."); return; }
+            let rows = [
+                ["الاسم الثلاثي", "تاريخ التسجيل", "الاستبيان مكتمل", "الوحدات المكتملة", "النتيجة النهائية", "آخر تحديث", "الإجابات القبلية", "الإجابات البعدية"]
+            ];
+            allUsers.forEach(u => {
+                rows.push([
+                    u.fullName || u.id,
+                    u.createdAt || "",
+                    u.surveyDone === 'true' ? "نعم" : "لا",
+                    (u.pmos_completed || []).length + "/6",
+                    calcTotalScore(u),
+                    u.lastUpdate || "",
+                    JSON.stringify(u.preTests || {}),
+                    JSON.stringify(u.postTests || {})
+                ]);
+            });
+            const csvContent = "\uFEFF" + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `NURSEED_Students_${new Date().toISOString().slice(0,10)}.csv`;
+            link.click();
+        };
+
+        window.onload = () => loadAllUsers();
+    </script>
+</body>
+</html>
