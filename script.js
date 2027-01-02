@@ -24,7 +24,7 @@ function normalizeName(name) {
 }
 
 // ==========================================
-// 2. نظام الحفظ الآمن مع إعادة المحاولة الصامتة
+// 2. الحفظ الآمن في Firebase
 // ==========================================
 function enqueueSync(extra) {
     let queue = JSON.parse(localStorage.getItem('pendingSync') || '[]');
@@ -177,7 +177,7 @@ for (let i = 1; i <= 6; i++) unitsData[i].postTest = JSON.parse(JSON.stringify(u
 let currentUnit = 0, player = null, currentMode = 'full';
 
 // ==========================================
-// 5. الدوال العامة والمشاركة
+// 5. الدوال العامة
 // ==========================================
 window.toggleSidebar = () => {
     const sb = document.getElementById('sidebar');
@@ -189,7 +189,6 @@ window.toggleSidebar = () => {
         sb.classList.toggle('active');
     }
 };
-
 window.toggleDarkMode = () => document.body.classList.toggle('dark-mode');
 window.logout = () => { localStorage.clear(); window.location.href = "index.html"; };
 
@@ -208,7 +207,7 @@ window.shareUnitLink = function(unitId) {
 window.shareCurrentUnitFromPopup = () => { if (currentUnit) window.shareUnitLink(currentUnit); };
 
 // ==========================================
-// 6. الاستبيان (مصحح جذرياً: بدون إعادة رسم تفقد النصوص)
+// 6. الاستبيان (حفظ فوري + إخفاء/إظهار ذكي بدون إعادة رسم)
 // ==========================================
 function shouldHideQuestion(qId) {
     const isSingle = surveyAnswersStore.q4 === "عزباء";
@@ -218,19 +217,20 @@ function shouldHideQuestion(qId) {
     return false;
 }
 
-// ✅ تطبيق الإخفاء/الإظهار بدون إعادة بناء المحور
 function applyConditionalVisibility() {
     const axis = surveyAxes[currentSurveyAxis];
     axis.questions.forEach(q => {
         const card = document.getElementById(`card_${q.id}`);
         if (!card) return;
-        if (shouldHideQuestion(q.id)) {
-            card.style.display = 'none';
-        } else {
-            card.style.display = 'block';
-        }
+        card.style.display = shouldHideQuestion(q.id) ? 'none' : 'block';
     });
 }
+
+// ✅ الحفظ الفوري لأي حقل نصي/رقمي أثناء الكتابة
+window.saveSurveyInput = function(qId, value) {
+    surveyAnswersStore[qId] = value;
+    localStorage.setItem('surveyAnswers', JSON.stringify(surveyAnswersStore));
+};
 
 function renderSurveyAxis() {
     const axis = surveyAxes[currentSurveyAxis];
@@ -241,7 +241,10 @@ function renderSurveyAxis() {
         html += `<div class="question-card" id="card_${q.id}"><div class="question-label"><span class="q-badge"><i class="fas fa-question"></i></span>${q.text}</div>`;
         if (q.type === "text" || q.type === "number") {
             const val = surveyAnswersStore[q.id] || "";
-            html += `<input type="${q.type}" id="s_${q.id}" value="${val}" placeholder="أدخل الإجابة هنا..." oninput="saveSurveyInput('${q.id}', this.value)">`;
+            html += `<input type="${q.type}" id="s_${q.id}" value="${val}" placeholder="أدخل الإجابة هنا..." 
+                oninput="saveSurveyInput('${q.id}', this.value)" 
+                onchange="saveSurveyInput('${q.id}', this.value)"
+                onblur="saveSurveyInput('${q.id}', this.value)">`;
         } else if (q.type === "options") {
             html += `<div class="options-grid">`;
             q.options.forEach((opt) => {
@@ -262,34 +265,23 @@ function renderSurveyAxis() {
     });
 
     container.innerHTML = html;
-
-    // ✅ إخفاء الأسئلة الشرطية فوراً بعد الرسم الأولي
     applyConditionalVisibility();
 
     document.getElementById('surveyPrevBtn').style.display = currentSurveyAxis === 0 ? 'none' : 'inline-flex';
     document.getElementById('surveyNextBtn').innerHTML = currentSurveyAxis === 0 ? 'التالي إلى المحور الثاني <i class="fas fa-arrow-left"></i>' : 'إرسال الاستبيان وفتح الوحدات <i class="fas fa-check"></i>';
 }
 
-// ✅ حفظ فوري لأي حقل نصي/رقمي أثناء الكتابة
-window.saveSurveyInput = function(qId, value) {
-    surveyAnswersStore[qId] = value;
-    localStorage.setItem('surveyAnswers', JSON.stringify(surveyAnswersStore));
-};
-
 window.selectSurveyOption = function(qId, inputEl) {
     const qObj = findSurveyQuestion(qId);
     const parentLabel = inputEl.closest('label');
     if (qObj.type === 'options') {
-        // إزالة التحديد عن بقية الخيارات في نفس السؤال فقط
         parentLabel.parentElement.querySelectorAll('.option-pill').forEach(l => l.classList.remove('selected'));
         parentLabel.classList.add('selected');
         surveyAnswersStore[qId] = inputEl.value;
 
-        // تنظيف الإجابات عند تغيير الاختيارات الشرطية
         if (qId === 'q4' && inputEl.value === 'عزباء') {
             HIDDEN_IF_SINGLE.forEach(id => {
                 delete surveyAnswersStore[id];
-                // إزالة أي اختيار سابق مخفي
                 const card = document.getElementById(`card_${id}`);
                 if (card) card.querySelectorAll('input').forEach(inp => inp.checked = false);
             });
@@ -312,8 +304,7 @@ window.selectSurveyOption = function(qId, inputEl) {
         surveyAnswersStore[qId] = arr;
     }
     localStorage.setItem('surveyAnswers', JSON.stringify(surveyAnswersStore));
-
-    // ✅ تطبيق الإخفاء/الإظهار فقط، بدون إعادة رسم المحور
+    // ✅ تطبيق الإخفاء/الإظهار فقط دون إعادة رسم المحور
     applyConditionalVisibility();
 };
 
@@ -362,7 +353,7 @@ window.prevSurveyAxis = function() {
 };
 
 // ==========================================
-// 7. الوحدات الستة + المراجعة + مشاهدة الفيديو
+// 7. الوحدات الستة
 // ==========================================
 function renderUnits() {
     const grid = document.getElementById('unitsGrid');
