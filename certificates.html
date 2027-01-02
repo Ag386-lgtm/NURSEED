@@ -6,24 +6,319 @@
     <title>شهادتي | NURSEED</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="style_v2.css">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
     <style>
-        .cert-actions {
+        body {
+            background: radial-gradient(circle at top, #f3e5f5 0%, #e1bee7 45%, #ce93d8 100%);
+        }
+
+        .certificate-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* إطار الشهادة الرئيسي */
+        .certificate-container {
+            position: relative;
+            width: 100%;
+            max-width: 960px;
+            background: linear-gradient(135deg, #ffffff 0%, #fdf8ff 50%, #f7edff 100%);
+            border-radius: 28px;
+            padding: 40px;
+            box-shadow:
+                0 25px 60px rgba(91, 23, 138, 0.35),
+                0 0 0 1px rgba(212, 175, 55, 0.25);
+            overflow: hidden;
+            border: 2px solid #d4af37;
+        }
+
+        /* إطار داخلي مزخرف */
+        .certificate-container::before {
+            content: "";
+            position: absolute;
+            inset: 14px;
+            border: 2px dashed rgba(91, 23, 138, 0.35);
+            border-radius: 20px;
+            pointer-events: none;
+        }
+
+        /* زخارف زوايا */
+        .corner-decor {
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            border-color: #d4af37;
+            border-style: solid;
+            opacity: 0.9;
+            z-index: 2;
+        }
+        .corner-tl { top: 20px; right: 20px; border-width: 4px 4px 0 0; border-top-right-radius: 22px; }
+        .corner-tr { top: 20px; left: 20px; border-width: 4px 0 0 4px; border-top-left-radius: 22px; }
+        .corner-bl { bottom: 20px; right: 20px; border-width: 0 4px 4px 0; border-bottom-right-radius: 22px; }
+        .corner-br { bottom: 20px; left: 20px; border-width: 0 0 4px 4px; border-bottom-left-radius: 22px; }
+
+        /* خلفية مائية */
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 11em;
+            font-weight: 900;
+            color: rgba(91, 23, 138, 0.05);
+            white-space: nowrap;
+            pointer-events: none;
+            user-select: none;
+            letter-spacing: 4px;
+        }
+
+        /* شريط علوي */
+        .cert-top-band {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 3;
+        }
+        .cert-logos {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .cert-logos img {
+            height: 70px;
+            width: 70px;
+            object-fit: contain;
+            background: #fff;
+            border-radius: 50%;
+            padding: 5px;
+            box-shadow: 0 4px 12px rgba(91,23,138,0.15);
+            border: 2px solid #d4af37;
+        }
+        .cert-brand {
+            text-align: center;
+            flex: 1;
+        }
+        .cert-brand h2 {
+            color: #5b178a;
+            font-size: 1.8em;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+        .cert-brand p {
+            color: #7b1fa2;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        /* عنوان الشهادة */
+        .cert-title-area {
+            text-align: center;
+            margin: 20px 0 15px;
+            position: relative;
+            z-index: 3;
+        }
+        .cert-title {
+            font-size: 2.8em;
+            font-weight: 900;
+            background: linear-gradient(90deg, #5b178a, #9c27b0, #d4af37, #5b178a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+        .cert-subtitle {
+            color: #7b1fa2;
+            font-weight: 700;
+            font-size: 1em;
+            letter-spacing: 1px;
+        }
+
+        .cert-divider {
+            width: 180px;
+            height: 4px;
+            margin: 12px auto 25px;
+            background: linear-gradient(90deg, transparent, #d4af37, #5b178a, #d4af37, transparent);
+            border-radius: 10px;
+        }
+
+        /* نص الشهادة */
+        .cert-body-text {
+            font-size: 1.18em;
+            color: #3b2a4a;
+            text-align: center;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 3;
+        }
+        .cert-student-name {
+            font-size: 2.4em;
+            font-weight: 900;
+            color: #5b178a;
+            text-align: center;
+            margin: 15px auto 18px;
+            padding: 10px 35px;
+            display: inline-block;
+            background: linear-gradient(135deg, rgba(212,175,55,0.12), rgba(156,39,176,0.08));
+            border-radius: 50px;
+            border: 2px dashed #d4af37;
+            position: relative;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 6px 18px rgba(91,23,138,0.1);
+        }
+        .cert-description {
+            font-size: 1.08em;
+            color: #5a4a6a;
+            text-align: center;
+            line-height: 1.9;
+            max-width: 720px;
+            margin: 0 auto 22px;
+            position: relative;
+            z-index: 3;
+        }
+
+        /* نتيجة الطالب */
+        .cert-score-box {
+            text-align: center;
+            margin: 20px auto;
+            position: relative;
+            z-index: 3;
+        }
+        .cert-result {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.35em;
+            font-weight: 800;
+            color: #1b5e20;
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            padding: 12px 30px;
+            border-radius: 50px;
+            border: 2px solid #2e7d32;
+            box-shadow: 0 6px 18px rgba(46,125,50,0.2);
+        }
+        .cert-result i { color: #2e7d32; font-size: 1.2em; }
+
+        /* توقيعات وختم */
+        .cert-signatures {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(91,23,138,0.15);
+            position: relative;
+            z-index: 3;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .sign-block {
+            text-align: center;
+            min-width: 180px;
+        }
+        .sign-line {
+            border-top: 2px solid #5b178a;
+            width: 160px;
+            margin: 0 auto 8px;
+        }
+        .sign-title {
+            font-weight: 800;
+            color: #5b178a;
+            font-size: 0.98em;
+        }
+        .sign-sub {
+            font-size: 0.82em;
+            color: #7b6a8a;
+        }
+
+        .cert-seal {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #f9f3e1 0%, #d4af37 65%, #b8860b 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #4a148c;
+            font-weight: 900;
+            text-align: center;
+            border: 4px solid #fff;
+            box-shadow: 0 6px 20px rgba(212,175,55,0.55), inset 0 0 0 3px rgba(255,255,255,0.5);
+            transform: rotate(-12deg);
+            margin: 0 auto;
+        }
+        .cert-seal i { font-size: 1.6em; margin-bottom: 2px; }
+        .cert-seal span { font-size: 0.65em; line-height: 1.2; }
+
+        /* تذييل */
+        .cert-footer-meta {
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.88em;
+            color: #6b5a7a;
+            position: relative;
+            z-index: 3;
+        }
+        .cert-footer-meta a {
+            color: #5b178a;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        /* أزرار التحكم */
+        .actions {
             display: flex;
             justify-content: center;
             gap: 15px;
             flex-wrap: wrap;
-            margin: 25px 0 40px;
+            margin: 25px auto 40px;
         }
-        .cert-actions button {
+        .actions button {
             width: auto;
-            padding: 12px 30px;
-            font-size: 1.05em;
+            padding: 13px 30px;
+            font-size: 1.02em;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.25s;
         }
         .btn-download {
-            background: linear-gradient(135deg, #2e7d32, #4caf50) !important;
+            background: linear-gradient(135deg, #2e7d32, #43a047);
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(46,125,50,0.3);
+        }
+        .btn-share {
+            background: linear-gradient(135deg, #5b178a, #9c27b0);
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(91,23,138,0.3);
+        }
+        .actions button:hover { transform: translateY(-2px); opacity: 0.95; }
+
+        @media (max-width: 650px) {
+            .certificate-container { padding: 25px 18px; }
+            .cert-title { font-size: 2em; }
+            .cert-student-name { font-size: 1.6em; padding: 8px 20px; }
+            .cert-logos img { height: 48px; width: 48px; }
+            .cert-brand h2 { font-size: 1.4em; }
+            .cert-signatures { justify-content: center; }
+            .watermark { font-size: 6em; }
         }
     </style>
 </head>
@@ -50,10 +345,8 @@
     </aside>
 
     <main class="main-content">
-        <!-- الصورة العلوية الثابتة -->
         <img src="file_00000000953c91f4ab5a1c5caf052c09.png" alt="هيدر متلازمة تكيس المبايض الأيضي" class="static-question-banner">
 
-        <!-- أزرار الرجوع والمشاركة -->
         <div class="page-actions-bar">
             <a href="welcome.html" class="action-pill-btn btn-back-page">
                 <i class="fas fa-arrow-right"></i> الرجوع للرئيسية
@@ -63,40 +356,87 @@
             </button>
         </div>
 
-        <!-- صندوق الشهادة -->
-        <div id="certificateArea" class="certificate-container">
-            <div class="cert-logo">NURSEED</div>
-            <div class="cert-title">شهادة إنجاز</div>
-            <p style="font-size:1.15em; color:#555;">تُمنح هذه الشهادة إلى</p>
-            <div class="cert-name" id="studentName">جاري التحميل...</div>
-            <p style="font-size:1.15em; color:#555;">
-                وذلك لإتمامه بنجاح جميع وحدات المسار التعليمي لمتلازمة تكيس المبايض الأيضي على منصة NURSEED.
-            </p>
-            <div class="cert-result" id="studentScore">النتيجة النهائية: 0 / 0</div>
-            <div class="cert-footer">
-                <div style="text-align:right;">
-                    <p>التاريخ: <span id="certDate"></span></p>
-                    <p>الصفة: <span>متعلم/ة</span></p>
+        <div class="certificate-wrapper">
+            <div id="certificateArea" class="certificate-container">
+                <div class="corner-decor corner-tl"></div>
+                <div class="corner-decor corner-tr"></div>
+                <div class="corner-decor corner-bl"></div>
+                <div class="corner-decor corner-br"></div>
+                <div class="watermark">NURSEED</div>
+
+                <div class="cert-top-band">
+                    <div class="cert-logos">
+                        <img src="IMG_20261121_105712_395.jpg" alt="شعار كلية التمريض">
+                        <img src="IMG_20261121_105834_869.jpg" alt="شعار جامعة الكوفة">
+                    </div>
+                    <div class="cert-brand">
+                        <h2>NURSEED</h2>
+                        <p>Learn • Care • Heal</p>
+                    </div>
+                    <div class="cert-logos">
+                        <i class="fas fa-award" style="font-size:2.6em; color:#d4af37;"></i>
+                    </div>
                 </div>
-                <div style="text-align:left;">
-                    <p>رابط المنصة للتوثيق:</p>
-                    <a href="https://ag386-lgtm.github.io/NURSEED/" style="color:var(--primary); font-weight:bold; word-break:break-all;">
-                        https://ag386-lgtm.github.io/NURSEED/
-                    </a>
+
+                <div class="cert-title-area">
+                    <div class="cert-title">شهادة إنجاز</div>
+                    <div class="cert-subtitle">CERTIFICATE OF ACHIEVEMENT</div>
+                    <div class="cert-divider"></div>
+                </div>
+
+                <p class="cert-body-text">تُمنح هذه الشهادة بكل فخر واعتزاز إلى</p>
+                <div class="cert-student-name" id="studentName">جاري التحميل...</div>
+
+                <p class="cert-description">
+                    وذلك لإتمامه بنجاح جميع الوحدات التعليمية الستة للمسار التعليمي الخاص بـ
+                    <strong style="color:#5b178a;">متلازمة تكيس المبايض الأيضي (PMOS)</strong>
+                    على منصة NURSEED التعليمية الرقمية بكلية التمريض - جامعة الكوفة.
+                </p>
+
+                <div class="cert-score-box">
+                    <div class="cert-result">
+                        <i class="fas fa-star"></i>
+                        <span id="studentScore">النتيجة النهائية: 0 / 0</span>
+                    </div>
+                </div>
+
+                <div class="cert-signatures">
+                    <div class="sign-block">
+                        <div class="sign-line"></div>
+                        <div class="sign-title">إدارة منصة NURSEED</div>
+                        <div class="sign-sub">كلية التمريض - جامعة الكوفة</div>
+                    </div>
+
+                    <div class="cert-seal">
+                        <i class="fas fa-check-double"></i>
+                        <span>شهادة معتمدة<br>NURSEED</span>
+                    </div>
+
+                    <div class="sign-block">
+                        <div class="sign-line"></div>
+                        <div class="sign-title">تاريخ الإصدار</div>
+                        <div class="sign-sub" id="certDate"></div>
+                    </div>
+                </div>
+
+                <div class="cert-footer-meta">
+                    <div>رقم التوثيق الإلكتروني: <strong id="certId"></strong></div>
+                    <div>رابط المنصة للتوثيق: <a href="https://ag386-lgtm.github.io/NURSEED/">ag386-lgtm.github.io/NURSEED</a></div>
                 </div>
             </div>
         </div>
 
-        <!-- زر تحميل الشهادة -->
-        <div class="cert-actions">
-            <button class="main-btn btn-download" onclick="downloadCertificate()">
+        <div class="actions">
+            <button class="btn-download" onclick="downloadCertificate()">
                 <i class="fas fa-download"></i> تحميل الشهادة كصورة
+            </button>
+            <button class="btn-share" onclick="shareCertificate()">
+                <i class="fas fa-share-alt"></i> مشاركة الشهادة
             </button>
         </div>
     </main>
 
     <script>
-        // حارس الجلسة + استعادة البيانات
         window.onload = function() {
             const name = localStorage.getItem('userFullName') || localStorage.getItem('userName');
             const completed = JSON.parse(localStorage.getItem('pmos_completed')) || [];
@@ -107,7 +447,6 @@
                 return;
             }
 
-            // لا يوجد شرط لأسئلة الاتجاهات (تم حذفها)
             if (completed.length < 6) {
                 alert("يجب إكمال جميع الوحدات الستة أولاً للحصول على الشهادة.");
                 window.location.href = "pmos.html";
@@ -127,6 +466,10 @@
 
             const d = new Date();
             document.getElementById('certDate').innerText = `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+
+            // رقم توثيق فريد مستمد من الاسم والتاريخ
+            const rawId = (name + "-" + d.getFullYear()).split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+            document.getElementById('certId').innerText = `NS-${d.getFullYear()}-${rawId}`;
 
             if (localStorage.getItem('darkMode') === 'true') {
                 document.body.classList.add('dark-mode');
@@ -157,7 +500,7 @@
         function downloadCertificate() {
             const certElement = document.getElementById('certificateArea');
             html2canvas(certElement, {
-                scale: 2,
+                scale: 3,
                 backgroundColor: "#ffffff",
                 useCORS: true
             }).then(canvas => {
@@ -166,7 +509,7 @@
                 link.href = canvas.toDataURL('image/png');
                 link.click();
             }).catch(err => {
-                alert("حدث خطأ أثناء تحميل الشهادة. يرجى المحاولة مرة أخرى.");
+                alert("حدث خطأ أثناء تحميل الشهادة.");
                 console.error(err);
             });
         }
@@ -174,7 +517,7 @@
         function shareCertificate() {
             const name = localStorage.getItem('userFullName') || localStorage.getItem('userName');
             const platformUrl = "https://ag386-lgtm.github.io/NURSEED/";
-            const shareText = `أنا ${name}، أتممت بنجاح المسار التعليمي لمتلازمة تكيس المبايض الأيضي على منصة NURSEED! 🎓\nيمكنكم زيارة المنصة عبر الرابط:`;
+            const shareText = `أنا ${name}، أتممت بنجاح المسار التعليمي لمتلازمة تكيس المبايض الأيضي على منصة NURSEED وحصلت على شهادة الإنجاز! 🎓\nيمكنكم زيارة المنصة عبر الرابط:`;
 
             if (navigator.share) {
                 navigator.share({
