@@ -66,14 +66,14 @@ async function saveToFirebase(extra) {
 window.addEventListener('online', flushPendingSync);
 
 // ==========================================
-// 3. الاستبيان الديموغرافي
+// 3. الاستبيان الديموغرافي (مع الأسئلة الشرطية)
 // ==========================================
 const surveyAxes = [
     {
         title: "المحور الأول: المعلومات الديموغرافية",
         questions: [
             { id: "q1", text: "1. العمر (سنة):", type: "number" },
-            { id: "q2", text: "2. المستوى التعليمي:", type: "options", options: ["لا تقرأ ولا تكتب", "إعدادية أو أقل", "دبلوم", "بكالوريوس", "دراسات عليا"] },
+            { id: "q2", text: "2. المستوى التعليمي:", type: "options", options: ["غير متعلمة", "إعدادية أو أقل", "دبلوم", "بكالوريوس", "دراسات عليا"] },
             { id: "q3", text: "3. ما تخصصك الدراسي أو المهني؟", type: "text" },
             { id: "q4", text: "4. الحالة الاجتماعية:", type: "options", options: ["عزباء", "متزوجة", "مطلقة", "أرملة"] },
             { id: "q5", text: "5. الحالة الاقتصادية (الدخل الشهري):", type: "options", options: ["لا يكفي", "يكفي إلى حد ما", "يكفي"] },
@@ -93,7 +93,7 @@ const surveyAxes = [
             { id: "q13", text: "13. هل يوجد تاريخ عائلي للإصابة بمتلازمة تكيس المبايض الأيضي؟", type: "options", options: ["نعم", "لا"] },
             { id: "q14", text: "14. هل تم تشخيصك سابقاً بمتلازمة تكيس المبايض الأيضي من قبل طبيب؟", type: "options", options: ["نعم", "لا"] },
             { id: "q15", text: "15. هل سمعت من قبل عن متلازمة تكيس المبايض الأيضي؟", type: "options", options: ["نعم", "لا"] },
-            { id: "q16", text: "16. إذا كانت الإجابة نعم، فما مصدر معلوماتك عن متلازمة تكيس المبايض الأيضي؟", type: "multi", options: ["مواقع التواصل الاجتماعي", "الإنترنت", "الطبيب أو الكادر الصحي", "المحاضرات الدراسية", "الأهل أو الصديقات", "مصدر آخر"] }
+            { id: "q16", text: "16. إذا كانت الإجابة نعم، فما مصدر معلوماتك عن متلازمة تكيس المبايض الأيضي؟ (يمكن اختيار أكثر من إجابة)", type: "multi", options: ["مواقع التواصل الاجتماعي", "الإنترنت", "الطبيب أو الكادر الصحي", "المحاضرات الدراسية", "الأهل أو الصديقات", "مصدر آخر"] }
         ]
     }
 ];
@@ -103,12 +103,12 @@ let surveyAnswersStore = JSON.parse(localStorage.getItem('surveyAnswers')) || {}
 const HIDDEN_IF_SINGLE = ["q10", "q11", "q12", "q12b"];
 
 // ==========================================
-// 4. الوحدات الستة
+// 4. الوحدات الستة بالصور الجديدة
 // ==========================================
 const unitsData = {
     1: {
         num: 1, title: "المعرفة العامة", subtitle: "ما هي متلازمة تكيس المبايض الأيضي؟",
-        thumb: "file_00000000e4a49210a0336719b0c5f325.png", videoId: "zk7ST7yrr60",
+        thumb: "file_00000000fc289210abee84a1700ecda8.png", videoId: "zk7ST7yrr60",
         preTest: [
             { q: "ما المقصود بمتلازمة تكيس المبايض الأيضي؟", options: ["مرض يصيب الرحم فقط ويؤثر في نزول الدورة الشهرية.", "حالة صحية ترتبط باضطراب الهرمونات، وقد تؤثر في الدورة الشهرية وصحة الجسم.", "حالة تصيب النساء بعد انقطاع الطمث فقط.", "مرض معدٍ ينتقل من امرأة إلى أخرى."], correct: 1 },
             { q: "هل يمكن أن تصاب المرأة بمتلازمة تكيس المبايض الأيضي حتى لو كان وزنها طبيعياً؟", options: ["لا، تحدث المتلازمة لدى النساء ذوات الوزن الزائد فقط.", "تحدث المتلازمة لدى النساء اللواتي يعانين من السمنة الشديدة فقط.", "نعم، يمكن أن تحدث الإصابة لدى النساء بمختلف الأوزان."], correct: 2 },
@@ -118,7 +118,7 @@ const unitsData = {
     },
     2: {
         num: 2, title: "الأعراض والعلامات", subtitle: "التعرف على الأعراض الشائعة",
-        thumb: "file_000000001ea89210b7381e1f63d9eb62.png", videoId: "2kUaIrCszxU",
+        thumb: "file_00000000a6d891f4b414ba4cc49001a4.png", videoId: "2kUaIrCszxU",
         preTest: [
             { q: "أي من الأعراض التالية قد يظهر عند المرأة المصابة بمتلازمة تكيس المبايض الأيضي؟", options: ["زيادة نمو الشعر في الوجه أو الجسم.", "عدم انتظام الدورة الشهرية.", "ظهور حب الشباب أو تساقط شعر الرأس.", "جميع ما سبق."], correct: 3 },
             { q: "أي من الحالات التالية قد تستدعي مراجعة الطبيب لتقييم احتمال الإصابة بمتلازمة تكيس المبايض الأيضي؟", options: ["تأخر الدورة الشهرية أو عدم انتظامها بصورة متكررة.", "انتظام الدورة الشهرية دون وجود أعراض أخرى.", "حدوث تغير عابر في موعد الدورة لمرة واحدة فقط."], correct: 0 },
@@ -129,7 +129,7 @@ const unitsData = {
     },
     3: {
         num: 3, title: "التشخيص والفحوصات", subtitle: "الطرق التشخيصية والفحوصات",
-        thumb: "file_00000000d2c89210a403d61abbc75245.png", videoId: "gjN-AsNBjL8",
+        thumb: "file_000000002dfc91f48a4795a3f62d0d4c.png", videoId: "gjN-AsNBjL8",
         preTest: [
             { q: "كيف تعرف المرأة إذا كانت مصابة بمتلازمة تكيس المبايض الأيضي؟", options: ["من خلال ملاحظة زيادة الوزن فقط.", "من خلال عدم انتظام الدورة الشهرية وحده دون الحاجة إلى تقييم طبي.", "من خلال إجراء تصوير بالموجات فوق الصوتية فقط في جميع الحالات.", "من خلال مراجعة الطبيب لتقييم الأعراض والتاريخ الصحي وإجراء الفحوصات المناسبة."], correct: 3 },
             { q: "ما الفحوصات التي قد يستخدمها الطبيب لتقييم متلازمة تكيس المبايض الأيضي؟", options: ["قياس الوزن والطول فقط.", "إجراء تحاليل هرمونية وأيضية، وقد يُستخدم التصوير بالموجات فوق الصوتية عند الحاجة.", "إجراء فحص للدم دون تقييم الأعراض أو التاريخ الصحي.", "الاعتماد على التصوير بالموجات فوق الصوتية وحده في جميع الحالات."], correct: 1 },
@@ -139,7 +139,7 @@ const unitsData = {
     },
     4: {
         num: 4, title: "الرعاية والعلاج", subtitle: "الخيارات العلاجية والعناية الصحية",
-        thumb: "file_000000008de492109d7c3c514d9ec3a7.png", videoId: "wB9PLF0uSxI",
+        thumb: "file_0000000043a49210939870449340e85e.png", videoId: "wB9PLF0uSxI",
         preTest: [
             { q: "أي من التدابير التالية يُعد جزءاً من الرعاية الصحية للمرأة المصابة بمتلازمة تكيس المبايض الأيضي؟", options: ["إهمال الأعراض وعدم مراجعة الطبيب.", "اتباع نظام غذائي متوازن وممارسة النشاط البدني بانتظام.", "الاعتماد على الأدوية دون الالتزام بالتوجيهات الصحية.", "تجنب النشاط البدني بصورة تامة."], correct: 1 },
             { q: "هل يوجد علاج واحد يناسب جميع النساء المصابات بمتلازمة تكيس المبايض الأيضي؟", options: ["نعم، يوجد علاج موحد يناسب جميع الحالات.", "لا يوجد أي علاج أو وسيلة للسيطرة على أعراض المتلازمة.", "يختلف العلاج وفق الأعراض والحالة الصحية واحتياجات كل امرأة."], correct: 2 },
@@ -149,7 +149,7 @@ const unitsData = {
     },
     5: {
         num: 5, title: "التأثيرات الهرمونية", subtitle: "الهرمونات والغدد الصماء",
-        thumb: "file_0000000066349210a54643e078620c33.png", videoId: "5RCGPHGNI4A",
+        thumb: "file_00000000ba8c91f4a9e0839362dcfd20.png", videoId: "5RCGPHGNI4A",
         preTest: [
             { q: "هل يمكن أن تؤثر متلازمة تكيس المبايض الأيضي في الحالة النفسية ونوعية حياة المرأة؟", options: ["لا", "في بعض الأحيان", "نعم"], correct: 2 },
             { q: "تساعد المتابعة الصحية المنتظمة المرأة المصابة بمتلازمة تكيس المبايض الأيضي على متابعة التغيرات الهرمونية والصحية واكتشاف المشكلات المحتملة مبكراً.", options: ["خطأ", "صحيح"], correct: 1 },
@@ -162,7 +162,7 @@ const unitsData = {
     },
     6: {
         num: 6, title: "المعرفة بالجانب الأيضي", subtitle: "مقاومة الإنسولين والمخاطر الأيضية",
-        thumb: "file_0000000017309210a3c6c0476e513dbf.png", videoId: "zk7ST7yrr60",
+        thumb: "file_0000000063f892109567962fb76e7ebb.png", videoId: "zk7ST7yrr60",
         preTest: [
             { q: "هل ترتبط مقاومة الإنسولين لدى النساء المصابات بمتلازمة تكيس المبايض الأيضي بزيادة خطر الإصابة بمرض السكري من النوع الثاني؟", options: ["لا", "نعم"], correct: 1 },
             { q: "تعد مقاومة الإنسولين من العوامل الأيضية التي قد ترتبط بمتلازمة تكيس المبايض الأيضي، وقد تؤثر في قدرة الجسم على تنظيم مستوى السكر في الدم.", options: ["صحيح", "خطأ"], correct: 0 },
@@ -174,10 +174,10 @@ const unitsData = {
 };
 for (let i = 1; i <= 6; i++) unitsData[i].postTest = JSON.parse(JSON.stringify(unitsData[i].preTest));
 
-let currentUnit = 0, player = null;
+let currentUnit = 0, player = null, currentMode = 'full'; // full | review | video
 
 // ==========================================
-// 5. الدوال العامة + إخفاء/إظهار القائمة الجانبية
+// 5. الدوال العامة والمشاركة
 // ==========================================
 window.toggleSidebar = () => {
     const sb = document.getElementById('sidebar');
@@ -208,15 +208,27 @@ window.shareUnitLink = function(unitId) {
 window.shareCurrentUnitFromPopup = () => { if (currentUnit) window.shareUnitLink(currentUnit); };
 
 // ==========================================
-// 6. الاستبيان
+// 6. الاستبيان (الشرطية الذكية)
 // ==========================================
+function shouldHideQuestion(qId) {
+    const isSingle = surveyAnswersStore.q4 === "عزباء";
+    // إخفاء أسئلة الحمل والإجهاض وموانع الحمل للعزباء
+    if (isSingle && HIDDEN_IF_SINGLE.includes(qId)) return true;
+    // إخفاء سؤال نوع مانع الحمل إذا لم تختر "نعم"
+    if (qId === "q12b" && surveyAnswersStore.q12 !== "نعم") return true;
+    // إخفاء سؤال مصدر المعلومات إذا لم تختر "نعم"
+    if (qId === "q16" && surveyAnswersStore.q15 !== "نعم") return true;
+    return false;
+}
+
 function renderSurveyAxis() {
     const axis = surveyAxes[currentSurveyAxis];
     const container = document.getElementById('surveyAxisContainer');
     let html = `<h3 style="color:var(--primary); margin-bottom:15px; font-weight:700;">${axis.title}</h3>`;
-    const isSingle = surveyAnswersStore.q4 === "عزباء";
+
     axis.questions.forEach((q) => {
-        if (isSingle && HIDDEN_IF_SINGLE.includes(q.id)) return;
+        if (shouldHideQuestion(q.id)) return;
+
         html += `<div class="question-card"><div class="question-label"><span class="q-badge"><i class="fas fa-question"></i></span>${q.text}</div>`;
         if (q.type === "text" || q.type === "number") {
             const val = surveyAnswersStore[q.id] || "";
@@ -239,6 +251,7 @@ function renderSurveyAxis() {
         }
         html += `</div>`;
     });
+
     container.innerHTML = html;
     document.getElementById('surveyPrevBtn').style.display = currentSurveyAxis === 0 ? 'none' : 'inline-flex';
     document.getElementById('surveyNextBtn').innerHTML = currentSurveyAxis === 0 ? 'التالي إلى المحور الثاني <i class="fas fa-arrow-left"></i>' : 'إرسال الاستبيان وفتح الوحدات <i class="fas fa-check"></i>';
@@ -251,7 +264,13 @@ window.selectSurveyOption = function(qId, inputEl) {
         parentLabel.parentElement.querySelectorAll('.option-pill').forEach(l => l.classList.remove('selected'));
         parentLabel.classList.add('selected');
         surveyAnswersStore[qId] = inputEl.value;
-        if (qId === 'q4' && inputEl.value === 'عزباء') HIDDEN_IF_SINGLE.forEach(id => delete surveyAnswersStore[id]);
+
+        // تنظيف الإجابات عند تغيير الاختيارات الشرطية
+        if (qId === 'q4' && inputEl.value === 'عزباء') {
+            HIDDEN_IF_SINGLE.forEach(id => delete surveyAnswersStore[id]);
+        }
+        if (qId === 'q12' && inputEl.value !== 'نعم') delete surveyAnswersStore['q12b'];
+        if (qId === 'q15' && inputEl.value !== 'نعم') delete surveyAnswersStore['q16'];
     } else {
         parentLabel.classList.toggle('selected', inputEl.checked);
         let arr = surveyAnswersStore[qId] || [];
@@ -260,6 +279,9 @@ window.selectSurveyOption = function(qId, inputEl) {
         surveyAnswersStore[qId] = arr;
     }
     localStorage.setItem('surveyAnswers', JSON.stringify(surveyAnswersStore));
+
+    // إعادة رسم المحور الحالي فوراً لتطبيق الإخفاء/الإظهار الشرطي
+    renderSurveyAxis();
 };
 
 function findSurveyQuestion(qId) {
@@ -269,9 +291,8 @@ function findSurveyQuestion(qId) {
 
 function collectCurrentAxisValues() {
     const axis = surveyAxes[currentSurveyAxis];
-    const isSingle = surveyAnswersStore.q4 === "عزباء";
     axis.questions.forEach(q => {
-        if (isSingle && HIDDEN_IF_SINGLE.includes(q.id)) { delete surveyAnswersStore[q.id]; return; }
+        if (shouldHideQuestion(q.id)) { delete surveyAnswersStore[q.id]; return; }
         if (q.type === 'text' || q.type === 'number') {
             const el = document.getElementById(`s_${q.id}`);
             if (el) surveyAnswersStore[q.id] = el.value.trim();
@@ -302,7 +323,7 @@ window.prevSurveyAxis = function() {
 };
 
 // ==========================================
-// 7. الوحدات الستة + شارة الإكمال + المراجعة
+// 7. الوحدات الستة + المراجعة + مشاهدة الفيديو
 // ==========================================
 function renderUnits() {
     const grid = document.getElementById('unitsGrid');
@@ -319,7 +340,7 @@ function renderUnits() {
             <p>${u.subtitle}</p>
             <div class="unit-card-actions">
                 <button class="start-btn" onclick="${isDone ? `reviewCompletedUnit(${i})` : `openUnit(${i})`}">
-                    <i class="fas ${isDone ? 'fa-eye' : 'fa-play'}"></i> ${isDone ? 'عرض النتيجة والمراجعة' : 'بدء الوحدة'}
+                    <i class="fas ${isDone ? 'fa-eye' : 'fa-play'}"></i> ${isDone ? 'مراجعة الإجابات' : 'بدء الوحدة'}
                 </button>
                 <button class="share-unit-btn" title="مشاركة رابط الوحدة" onclick="shareUnitLink(${i})"><i class="fas fa-share-alt"></i></button>
             </div>
@@ -328,9 +349,10 @@ function renderUnits() {
     grid.innerHTML = html;
 }
 
-// ✅ عرض مراجعة الوحدة المكتملة (الإجابات الصحيحة والخاطئة) دون إعادة الحل
+// ✅ عرض المراجعة (الإجابات الصحيحة والخاطئة) دون إعادة حل + زر مشاهدة الفيديو
 window.reviewCompletedUnit = function(unitId) {
     currentUnit = unitId;
+    currentMode = 'review';
     const u = unitsData[unitId];
     const allPost = JSON.parse(localStorage.getItem('postTests')) || {};
     const record = allPost[unitId];
@@ -353,6 +375,9 @@ window.reviewCompletedUnit = function(unitId) {
         <p style="margin-top:10px; font-size:1.15em; font-weight:700; color:var(--primary-dark);">
             درجتك السابقة: ${record.score} من ${record.total}
         </p>
+        <button class="main-btn" style="width:auto; margin-top:10px; background:linear-gradient(135deg,#1565c0,#1e88e5);" onclick="watchCompletedUnitVideo(${unitId})">
+            <i class="fas fa-play-circle"></i> مشاهدة الفيديو التعليمي للوحدة
+        </button>
     </div>`;
 
     u.postTest.forEach((q, idx) => {
@@ -373,8 +398,24 @@ window.reviewCompletedUnit = function(unitId) {
     document.getElementById('unitPopup').style.display = 'flex';
 };
 
+// ✅ مشاهدة الفيديو فقط للوحدة المكتملة (دون إعادة اختبار)
+window.watchCompletedUnitVideo = function(unitId) {
+    currentUnit = unitId;
+    currentMode = 'video';
+    const u = unitsData[unitId];
+    document.getElementById('preTestSection').style.display = 'none';
+    document.getElementById('postTestSection').style.display = 'none';
+    document.getElementById('resultSection').style.display = 'none';
+    document.getElementById('videoSection').style.display = 'block';
+    document.getElementById('popupTitle').innerText = `${u.title} - متلازمة تكيس المبايض الأيضي`;
+    document.getElementById('videoStatus').innerText = "🎬 يمكنك مشاهدة الفيديو التعليمي بحرية في أي وقت.";
+    document.getElementById('videoStatus').style.color = "#1565c0";
+    startYoutube(u.videoId, true);
+};
+
 window.openUnit = function(unitId) {
     currentUnit = unitId;
+    currentMode = 'full';
     const u = unitsData[unitId];
     document.getElementById('resultSection').style.display = 'none';
     document.getElementById('videoSection').style.display = 'none';
@@ -415,19 +456,26 @@ window.submitPreTest = async function() {
     document.getElementById('preTestSection').style.display = 'none';
     document.getElementById('videoSection').style.display = 'block';
     document.getElementById('popupTitle').innerText = `${u.title} - متلازمة تكيس المبايض الأيضي`;
-    startYoutube(u.videoId);
+    startYoutube(u.videoId, false);
 };
 
-function startYoutube(videoId) {
+function startYoutube(videoId, allowFreeWatch = false) {
     if (player) player.destroy();
     setTimeout(() => {
         player = new YT.Player('player', {
             height: '100%', width: '100%', videoId: videoId,
-            playerVars: { autoplay: 1, rel: 0, controls: 0, disablekb: 1, modestbranding: 1, origin: window.location.origin },
+            playerVars: {
+                autoplay: 1, rel: 0,
+                controls: allowFreeWatch ? 1 : 0,
+                disablekb: allowFreeWatch ? 0 : 1,
+                modestbranding: 1,
+                origin: window.location.origin
+            },
             events: {
                 'onStateChange': (ev) => {
-                    if (ev.data === YT.PlayerState.ENDED) {
+                    if (currentMode === 'full' && ev.data === YT.PlayerState.ENDED) {
                         document.getElementById('videoStatus').innerText = "✅ أكملت مشاهدة الفيديو! جاري فتح الاختبار البعدي...";
+                        document.getElementById('videoStatus').style.color = "#2e7d32";
                         setTimeout(() => showPostTest(), 1000);
                     }
                 }
@@ -479,6 +527,11 @@ window.submitPostTest = async function() {
     document.getElementById('resultSection').style.display = 'block';
     let msg = `<h4 style="color:var(--primary);">أحسنت! أكملت الوحدة.</h4><p style="margin:10px 0; font-size:1.15em;">النتيجة: <strong>${score} من ${u.postTest.length}</strong></p>`;
     if (mistakes.length) msg += `<div style="background:#fff3cd; padding:12px; border-radius:10px; color:#856404; text-align:right; font-size:0.92em;"><strong>ملاحظات:</strong><br>${mistakes.join('<br>')}</div>`;
+    msg += `<div style="margin-top:12px;">
+        <button class="main-btn" style="width:auto; background:linear-gradient(135deg,#1565c0,#1e88e5);" onclick="watchCompletedUnitVideo(${currentUnit})">
+            <i class="fas fa-play-circle"></i> مشاهدة الفيديو مرة أخرى
+        </button>
+    </div>`;
     document.getElementById('resultText').innerHTML = msg;
 
     renderUnits();
@@ -489,7 +542,6 @@ window.submitPostTest = async function() {
         nextBtn.style.display = 'inline-flex';
         nextBtn.innerText = "الانتقال للوحدة التالية";
     } else {
-        // ✅ بعد إكمال الوحدة السادسة مباشرة: زر استلام الشهادة (تم حذف أسئلة الاتجاهات)
         nextBtn.style.display = 'none';
         document.getElementById('resultText').innerHTML += `
             <p style="margin-top:15px; font-weight:700; color:var(--success);">🎓 أكملت جميع الوحدات الستة بنجاح!</p>
