@@ -61,14 +61,26 @@
         .status-done { color: #2e7d32; font-weight: 700; }
         .status-pending { color: #c62828; font-weight: 700; }
         .status-watch { color: #1565c0; font-weight: 700; }
+        .action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
         .detail-btn {
             background: #ede0f7; color: var(--primary-dark); border: none;
-            padding: 6px 14px; border-radius: 50px; cursor: pointer;
-            font-weight: 700; font-size: 0.85em;
+            padding: 6px 12px; border-radius: 50px; cursor: pointer;
+            font-weight: 700; font-size: 0.82em;
         }
         .detail-btn:hover { background: var(--primary); color: #fff; }
+        .edit-btn {
+            background: #e3f2fd; color: #1565c0; border: none;
+            padding: 6px 12px; border-radius: 50px; cursor: pointer;
+            font-weight: 700; font-size: 0.82em;
+        }
+        .edit-btn:hover { background: #1565c0; color: #fff; }
+        .delete-btn {
+            background: #ffebee; color: #c62828; border: none;
+            padding: 6px 12px; border-radius: 50px; cursor: pointer;
+            font-weight: 700; font-size: 0.82em;
+        }
+        .delete-btn:hover { background: #c62828; color: #fff; }
 
-        /* شارات حالة الفيديو */
         .video-badge {
             display: inline-block; padding: 3px 10px; border-radius: 50px;
             font-size: 0.82em; font-weight: 700;
@@ -77,7 +89,6 @@
         .vb-no { background: #ffebee; color: #c62828; }
         .vb-watch { background: #e3f2fd; color: #1565c0; }
 
-        /* نافذة التفاصيل */
         .modal-detail {
             display: none; position: fixed; inset: 0; background: rgba(20,5,35,0.88);
             z-index: 3000; justify-content: center; align-items: flex-start;
@@ -122,6 +133,11 @@
         }
         .unit-status-card h4 { color: var(--primary-dark); margin-bottom: 6px; font-size: 0.95em; }
         .unit-status-card p { font-size: 0.85em; margin-bottom: 4px; color: var(--text-light); }
+        .edit-input {
+            width: 100%; padding: 10px 14px; border-radius: 10px;
+            border: 2px solid #d7bde2; font-size: 0.95em; margin-bottom: 12px;
+        }
+        .edit-label { font-weight: 700; color: var(--primary-dark); display: block; margin-bottom: 4px; }
     </style>
 </head>
 <body>
@@ -163,7 +179,7 @@
                         <th>مشاهدة الفيديو</th>
                         <th>النتيجة النهائية</th>
                         <th>آخر تحديث</th>
-                        <th>التفاصيل</th>
+                        <th>الإجراءات</th>
                     </tr>
                 </thead>
                 <tbody id="usersTableBody">
@@ -173,6 +189,7 @@
         </div>
     </div>
 
+    <!-- نافذة التفاصيل -->
     <div id="detailModal" class="modal-detail">
         <div class="detail-box">
             <span class="close-detail" onclick="closeDetail()">&times;</span>
@@ -180,9 +197,18 @@
         </div>
     </div>
 
+    <!-- نافذة التعديل -->
+    <div id="editModal" class="modal-detail">
+        <div class="detail-box" style="max-width:500px;">
+            <span class="close-detail" onclick="closeEditModal()">&times;</span>
+            <h2><i class="fas fa-edit"></i> تعديل بيانات الطالب</h2>
+            <div id="editContent"></div>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, getDocs, doc, deleteDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyCoDLpvPnJ58aL8-pHwHtMBMgRdZY6NVgU",
@@ -361,7 +387,13 @@
                     <td>${getVideoStatusSummary(u)}</td>
                     <td>${calcTotalScore(u)}</td>
                     <td>${dateUpd}</td>
-                    <td><button class="detail-btn" onclick="showUserDetails('${u.id}')">عرض كل التفاصيل</button></td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="detail-btn" onclick="showUserDetails('${u.id}')">التفاصيل</button>
+                            <button class="edit-btn" onclick="openEditUser('${u.id}')">تعديل</button>
+                            <button class="delete-btn" onclick="deleteUser('${u.id}')">حذف</button>
+                        </div>
+                    </td>
                 </tr>`;
             });
             tbody.innerHTML = html;
@@ -404,7 +436,6 @@
                     <div class="detail-info-item"><strong>حالة الاستبيان:</strong><br>${u.surveyDone === 'true' ? '✅ مكتمل' : '❌ غير مكتمل'}</div>
                 </div>`;
 
-            // حالة الوحدات والفيديوهات
             html += `<div class="detail-section-title"><i class="fas fa-video"></i> حالة مشاهدة الفيديوهات والوحدات</div>
                 <div class="unit-status-grid">`;
             const vw = u.videoWatched || {};
@@ -427,7 +458,6 @@
             }
             html += `</div>`;
 
-            // إجابات الاستبيان الديموغرافي
             html += `<div class="detail-section-title"><i class="fas fa-clipboard-list"></i> إجابات الاستبيان الديموغرافي</div>`;
             const survey = u.surveyAnswers || {};
             const surveyKeys = Object.keys(survey);
@@ -442,7 +472,6 @@
                 html += `<p style="color:#999;">لا توجد إجابات استبيان.</p>`;
             }
 
-            // إجابات الوحدات القبلية والبعدية
             for (let i = 1; i <= 6; i++) {
                 const meta = unitsMeta[i];
                 if (pre[i] || post[i]) {
@@ -482,6 +511,98 @@
 
         window.closeDetail = function() {
             document.getElementById('detailModal').style.display = 'none';
+        };
+
+        // ✅ نافذة تعديل المستخدم
+        window.openEditUser = function(docId) {
+            const u = allUsers.find(x => x.id === docId);
+            if (!u) return;
+
+            let html = `
+                <label class="edit-label">الاسم الثلاثي:</label>
+                <input type="text" id="editFullName" class="edit-input" value="${u.fullName || ''}">
+
+                <label class="edit-label">حالة الاستبيان:</label>
+                <select id="editSurveyDone" class="edit-input">
+                    <option value="true" ${u.surveyDone === 'true' ? 'selected' : ''}>مكتمل</option>
+                    <option value="false" ${u.surveyDone !== 'true' ? 'selected' : ''}>غير مكتمل</option>
+                </select>
+
+                <label class="edit-label">إجراءات إضافية:</label>
+                <div style="margin-bottom:15px;">
+                    <label style="display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:0.93em;">
+                        <input type="checkbox" id="editResetProgress"> إعادة تعيين كل التقدم (مسح الوحدات والإجابات)
+                    </label>
+                    <label style="display:flex; align-items:center; gap:8px; font-size:0.93em;">
+                        <input type="checkbox" id="editClearSurvey"> مسح إجابات الاستبيان الديموغرافي
+                    </label>
+                </div>
+
+                <button class="main-btn" onclick="saveUserEdit('${u.id}')">
+                    <i class="fas fa-save"></i> حفظ التعديلات
+                </button>
+            `;
+            document.getElementById('editContent').innerHTML = html;
+            document.getElementById('editModal').style.display = 'flex';
+        };
+
+        window.closeEditModal = function() {
+            document.getElementById('editModal').style.display = 'none';
+        };
+
+        window.saveUserEdit = async function(docId) {
+            const u = allUsers.find(x => x.id === docId);
+            if (!u) return;
+
+            const newFullName = document.getElementById('editFullName').value.trim();
+            const newSurveyDone = document.getElementById('editSurveyDone').value;
+            const resetProgress = document.getElementById('editResetProgress').checked;
+            const clearSurvey = document.getElementById('editClearSurvey').checked;
+
+            if (!newFullName) { alert("الرجاء إدخال الاسم الثلاثي."); return; }
+
+            const updatedData = {
+                fullName: newFullName,
+                surveyDone: newSurveyDone,
+                lastUpdate: new Date().toISOString()
+            };
+
+            if (resetProgress) {
+                updatedData.pmos_completed = [];
+                updatedData.preTests = {};
+                updatedData.postTests = {};
+                updatedData.videoWatched = {};
+            }
+            if (clearSurvey) {
+                updatedData.surveyAnswers = {};
+                updatedData.surveyDone = 'false';
+            }
+
+            try {
+                await setDoc(doc(db, "nurseed_accounts", docId), updatedData, { merge: true });
+                alert("✅ تم تحديث بيانات المستخدم بنجاح!");
+                closeEditModal();
+                loadAllUsers();
+            } catch (e) {
+                console.error(e);
+                alert("❌ خطأ في التحديث: " + e.message);
+            }
+        };
+
+        // ✅ حذف المستخدم نهائياً
+        window.deleteUser = async function(docId) {
+            const u = allUsers.find(x => x.id === docId);
+            const displayName = u ? (u.fullName || u.id) : docId;
+            if (!confirm(`هل أنت متأكد من حذف المستخدم "${displayName}" نهائياً؟\nلا يمكن التراجع عن هذه العملية!`)) return;
+
+            try {
+                await deleteDoc(doc(db, "nurseed_accounts", docId));
+                alert(`✅ تم حذف المستخدم "${displayName}" بنجاح.`);
+                loadAllUsers();
+            } catch (e) {
+                console.error(e);
+                alert("❌ خطأ في الحذف: " + e.message);
+            }
         };
 
         window.exportCSV = function() {
