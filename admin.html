@@ -37,12 +37,13 @@
         }
         .btn-refresh { background: var(--primary); color: #fff; }
         .btn-export { background: #2e7d32; color: #fff; }
+        .btn-export-all { background: #1565c0; color: #fff; }
         .admin-table-wrap {
             background: #fff; border-radius: 18px; padding: 15px;
             box-shadow: var(--shadow); overflow-x: auto;
         }
         table.admin-table {
-            width: 100%; border-collapse: collapse; min-width: 1000px;
+            width: 100%; border-collapse: collapse; min-width: 900px;
         }
         table.admin-table th, table.admin-table td {
             padding: 12px 14px; text-align: right; border-bottom: 1px solid #f0e6f7;
@@ -62,16 +63,20 @@
         }
         .detail-btn:hover { background: var(--primary); color: #fff; }
 
-        /* نافذة تفاصيل الطالب */
+        /* نافذة التفاصيل */
         .modal-detail {
             display: none; position: fixed; inset: 0; background: rgba(20,5,35,0.88);
             z-index: 3000; justify-content: center; align-items: flex-start;
             padding: 25px; overflow-y: auto; backdrop-filter: blur(4px);
         }
         .detail-box {
-            background: #fff; border-radius: 22px; max-width: 900px; width: 100%;
+            background: #fff; border-radius: 22px; max-width: 950px; width: 100%;
             padding: 28px; border: 3px solid var(--primary-light);
-            margin-top: 20px; margin-bottom: 20px;
+            margin-top: 20px; margin-bottom: 20px; position: relative;
+        }
+        .close-detail {
+            position: absolute; top: 14px; left: 20px; font-size: 2em;
+            cursor: pointer; color: #999;
         }
         .detail-box h2 { color: var(--primary-dark); margin-bottom: 15px; }
         .detail-section-title {
@@ -85,10 +90,6 @@
         }
         .answer-row.correct { border-right-color: #2e7d32; background: #f1f8e9; }
         .answer-row.wrong { border-right-color: #c62828; background: #ffebee; }
-        .close-detail {
-            position: absolute; top: 18px; left: 24px; font-size: 2em;
-            cursor: pointer; color: #aaa;
-        }
     </style>
 </head>
 <body>
@@ -106,7 +107,10 @@
                 <i class="fas fa-sync-alt"></i> تحديث البيانات
             </button>
             <button class="btn-export" onclick="exportCSV()">
-                <i class="fas fa-file-csv"></i> تصدير Excel / CSV
+                <i class="fas fa-file-csv"></i> تصدير كل الإجابات (CSV)
+            </button>
+            <button class="btn-export-all" onclick="exportDetailedTXT()">
+                <i class="fas fa-file-alt"></i> تصدير تقرير مفصل (TXT)
             </button>
         </div>
 
@@ -133,7 +137,7 @@
 
     <!-- نافذة التفاصيل -->
     <div id="detailModal" class="modal-detail">
-        <div class="detail-box" style="position:relative;">
+        <div class="detail-box">
             <span class="close-detail" onclick="closeDetail()">&times;</span>
             <div id="detailContent"></div>
         </div>
@@ -157,14 +161,130 @@
 
         let allUsers = [];
 
-        const unitTitles = [
-            "1. المعرفة العامة",
-            "2. الأعراض والعلامات",
-            "3. التشخيص والفحوصات",
-            "4. الرعاية والعلاج",
-            "5. التأثيرات الهرمونية",
-            "6. المعرفة بالجانب الأيضي"
-        ];
+        // نصوص الأسئلة الكاملة للاستبيان الديموغرافي
+        const surveyQuestionsText = {
+            q1: "1. العمر (سنة)",
+            q2: "2. المستوى التعليمي",
+            q3: "3. التخصص الدراسي أو المهني",
+            q4: "4. الحالة الاجتماعية",
+            q5: "5. الحالة الاقتصادية",
+            q6: "6. السكن",
+            q7: "7. مدة الدورة الشهرية",
+            q8: "8. هل الدورة منتظمة؟",
+            q9: "9. مدة نزيف الدورة",
+            q10: "10. عدد مرات الحمل",
+            q11: "11. عدد مرات الإجهاض",
+            q12: "12. استخدام موانع الحمل الهرمونية",
+            q12b: "نوع مانع الحمل المستخدم",
+            q13: "13. تاريخ عائلي للإصابة",
+            q14: "14. تشخيص سابق من طبيب",
+            q15: "15. سمعت من قبل عن المتلازمة",
+            q16: "16. مصدر المعلومات"
+        };
+
+        // بيانات الوحدات والأسئلة (لتحويل الأرقام إلى نص واضح)
+        const unitsMeta = {
+            1: {
+                title: "الوحدة 1: المعرفة العامة",
+                questions: [
+                    "ما المقصود بمتلازمة تكيس المبايض الأيضي؟",
+                    "هل يمكن أن تصاب المرأة بمتلازمة تكيس المبايض الأيضي حتى لو كان وزنها طبيعياً؟",
+                    "هل تظهر الأعراض نفسها لدى جميع النساء المصابات بمتلازمة تكيس المبايض الأيضي؟",
+                    "هل تعني الإصابة بمتلازمة تكيس المبايض الأيضي أن المرأة لا تستطيع الحمل مطلقاً؟"
+                ],
+                options: [
+                    ["مرض يصيب الرحم فقط ويؤثر في نزول الدورة الشهرية.", "حالة صحية ترتبط باضطراب الهرمونات، وقد تؤثر في الدورة الشهرية وصحة الجسم.", "حالة تصيب النساء بعد انقطاع الطمث فقط.", "مرض معدٍ ينتقل من امرأة إلى أخرى."],
+                    ["لا، تحدث المتلازمة لدى النساء ذوات الوزن الزائد فقط.", "تحدث المتلازمة لدى النساء اللواتي يعانين من السمنة الشديدة فقط.", "نعم، يمكن أن تحدث الإصابة لدى النساء بمختلف الأوزان."],
+                    ["لا، تختلف الأعراض من امرأة إلى أخرى من حيث النوع والشدة.", "نعم، تظهر الأعراض نفسها وبالشدة ذاتها لدى جميع المصابات.", "تظهر الأعراض فقط لدى النساء اللواتي يعانين من زيادة الوزن."],
+                    ["نعم، تمنع المتلازمة حدوث الحمل بصورة نهائية.", "لا، قد تواجه بعض النساء صعوبة في الحمل، لكن يمكن أن يحدث الحمل مع المتابعة والعلاج المناسبين.", "لا تؤثر المتلازمة في الخصوبة أو فرص الحمل مطلقاً."]
+                ]
+            },
+            2: {
+                title: "الوحدة 2: الأعراض والعلامات",
+                questions: [
+                    "أي من الأعراض التالية قد يظهر عند المرأة المصابة بمتلازمة تكيس المبايض الأيضي؟",
+                    "أي من الحالات التالية قد تستدعي مراجعة الطبيب لتقييم احتمال الإصابة بمتلازمة تكيس المبايض الأيضي؟",
+                    "هل يمكن أن تواجه بعض النساء المصابات بمتلازمة تكيس المبايض الأيضي صعوبة في التحكم بالوزن؟",
+                    "إذا لم تظهر على المرأة أعراض واضحة فهل يعني ذلك بالضرورة أنها غير مصابة بمتلازمة تكيس المبايض الأيضي؟",
+                    "هل يمكن أن تسبب اضطرابات الغدة الدرقية أعراضاً تشبه أعراض متلازمة تكيس المبايض الأيضي مثل عدم انتظام الدورة الشهرية؟"
+                ],
+                options: [
+                    ["زيادة نمو الشعر في الوجه أو الجسم.", "عدم انتظام الدورة الشهرية.", "ظهور حب الشباب أو تساقط شعر الرأس.", "جميع ما سبق."],
+                    ["تأخر الدورة الشهرية أو عدم انتظامها بصورة متكررة.", "انتظام الدورة الشهرية دون وجود أعراض أخرى.", "حدوث تغير عابر في موعد الدورة لمرة واحدة فقط."],
+                    ["لا، لا توجد أي علاقة بين المتلازمة وتنظيم الوزن.", "لا، لأن تأثير المتلازمة يقتصر على الدورة الشهرية فقط.", "نعم، قد تواجه بعض النساء صعوبة في التحكم بالوزن."],
+                    ["نعم، عدم ظهور الأعراض ينفي الإصابة بالمتلازمة.", "لا، فقد تكون بعض الأعراض خفيفة أو غير واضحة."],
+                    ["لا", "في بعض الأحيان", "نعم"]
+                ]
+            },
+            3: {
+                title: "الوحدة 3: التشخيص والفحوصات",
+                questions: [
+                    "كيف تعرف المرأة إذا كانت مصابة بمتلازمة تكيس المبايض الأيضي؟",
+                    "ما الفحوصات التي قد يستخدمها الطبيب لتقييم متلازمة تكيس المبايض الأيضي؟",
+                    "هل تحتاج كل امرأة يشتبه بإصابتها بمتلازمة تكيس المبايض الأيضي إلى إجراء تصوير بالموجات فوق الصوتية للمبايض؟",
+                    "ماذا ينبغي على المرأة فعله عند ملاحظة تأخر الدورة الشهرية باستمرار أو ظهور أعراض قد تشير إلى متلازمة تكيس المبايض الأيضي؟"
+                ],
+                options: [
+                    ["من خلال ملاحظة زيادة الوزن فقط.", "من خلال عدم انتظام الدورة الشهرية وحده دون الحاجة إلى تقييم طبي.", "من خلال إجراء تصوير بالموجات فوق الصوتية فقط في جميع الحالات.", "من خلال مراجعة الطبيب لتقييم الأعراض والتاريخ الصحي وإجراء الفحوصات المناسبة."],
+                    ["قياس الوزن والطول فقط.", "إجراء تحاليل هرمونية وأيضية، وقد يُستخدم التصوير بالموجات فوق الصوتية عند الحاجة.", "إجراء فحص للدم دون تقييم الأعراض أو التاريخ الصحي.", "الاعتماد على التصوير بالموجات فوق الصوتية وحده في جميع الحالات."],
+                    ["لا، قد يتم التشخيص دون التصوير إذا توافرت المعايير التشخيصية الأخرى.", "نعم، التصوير ضروري في جميع الحالات دون استثناء.", "لا، لأن التصوير بالموجات فوق الصوتية لا يفيد في تقييم المبايض."],
+                    ["تجاهل الأعراض ما دامت لا تسبب ألماً شديداً.", "استخدام أدوية لتنظيم الدورة دون استشارة طبية.", "طلب التقييم الطبي لتحديد السبب وإجراء الفحوصات اللازمة.", "الاعتماد على المعلومات المتداولة في مواقع التواصل لتحديد التشخيص."]
+                ]
+            },
+            4: {
+                title: "الوحدة 4: الرعاية والعلاج",
+                questions: [
+                    "أي من التدابير التالية يُعد جزءاً من الرعاية الصحية للمرأة المصابة بمتلازمة تكيس المبايض الأيضي؟",
+                    "هل يوجد علاج واحد يناسب جميع النساء المصابات بمتلازمة تكيس المبايض الأيضي؟",
+                    "ما أهمية التثقيف الصحي للمرأة المصابة بمتلازمة تكيس المبايض الأيضي؟",
+                    "ما الهدف الأساسي من المتابعة الصحية المنتظمة للمرأة المصابة بمتلازمة تكيس المبايض الأيضي؟"
+                ],
+                options: [
+                    ["إهمال الأعراض وعدم مراجعة الطبيب.", "اتباع نظام غذائي متوازن وممارسة النشاط البدني بانتظام.", "الاعتماد على الأدوية دون الالتزام بالتوجيهات الصحية.", "تجنب النشاط البدني بصورة تامة."],
+                    ["نعم، يوجد علاج موحد يناسب جميع الحالات.", "لا يوجد أي علاج أو وسيلة للسيطرة على أعراض المتلازمة.", "يختلف العلاج وفق الأعراض والحالة الصحية واحتياجات كل امرأة."],
+                    ["تمكينها من تشخيص المتلازمة بنفسها دون مراجعة الطبيب.", "الاستغناء عن الفحوصات والمتابعة الطبية.", "الاعتماد على العلاج الدوائي فقط دون الاهتمام بنمط الحياة.", "مساعدتها على فهم الحالة والتعرف على الأعراض وطرق العناية الصحية والمتابعة."],
+                    ["إيقاف العلاج بمجرد تحسن أحد الأعراض.", "إجراء الفحوصات بصورة عشوائية دون ارتباط بالحالة الصحية.", "الاكتفاء بمتابعة الوزن دون تقييم بقية الأعراض والمؤشرات الصحية.", "متابعة الأعراض وتقييم الاستجابة للخطة العلاجية وتعديلها عند الحاجة."]
+                ]
+            },
+            5: {
+                title: "الوحدة 5: التأثيرات الهرمونية",
+                questions: [
+                    "هل يمكن أن تؤثر متلازمة تكيس المبايض الأيضي في الحالة النفسية ونوعية حياة المرأة؟",
+                    "تساعد المتابعة الصحية المنتظمة المرأة المصابة بمتلازمة تكيس المبايض الأيضي على متابعة التغيرات الهرمونية والصحية واكتشاف المشكلات المحتملة مبكراً.",
+                    "لا توجد علاقة بين مقاومة الإنسولين لدى بعض النساء المصابات بمتلازمة تكيس المبايض الأيضي وزيادة إنتاج الأندروجينات (الهرمونات الذكرية).",
+                    "قد تؤدي زيادة الأندروجينات لدى بعض النساء المصابات بمتلازمة تكيس المبايض الأيضي إلى ظهور حب الشباب وزيادة نمو الشعر غير المرغوب فيه.",
+                    "قد تتشابه بعض أعراض ارتفاع هرمون البرولاكتين مع بعض أعراض متلازمة تكيس المبايض الأيضي، مثل اضطرابات الدورة الشهرية.",
+                    "قد تؤثر الاضطرابات المستمرة في مستويات الكورتيزول في التوازن الهرموني وانتظام الدورة الشهرية.",
+                    "قد تؤثر الاضطرابات الهرمونية المصاحبة لمتلازمة تكيس المبايض الأيضي في نمو ونضج البويضات مما قد يؤدي إلى صعوبات في الخصوبة لدى بعض النساء."
+                ],
+                options: [
+                    ["لا", "في بعض الأحيان", "نعم"],
+                    ["خطأ", "صحيح"],
+                    ["خطأ", "صحيح"],
+                    ["خطأ", "صحيح"],
+                    ["صحيح", "خطأ"],
+                    ["خطأ", "صحيح"],
+                    ["صحيح", "خطأ"]
+                ]
+            },
+            6: {
+                title: "الوحدة 6: المعرفة بالجانب الأيضي",
+                questions: [
+                    "هل ترتبط مقاومة الإنسولين لدى النساء المصابات بمتلازمة تكيس المبايض الأيضي بزيادة خطر الإصابة بمرض السكري من النوع الثاني؟",
+                    "تعد مقاومة الإنسولين من العوامل الأيضية التي قد ترتبط بمتلازمة تكيس المبايض الأيضي، وقد تؤثر في قدرة الجسم على تنظيم مستوى السكر في الدم.",
+                    "يعد تراكم الدهون في منطقة البطن مؤشراً قد يرتبط بزيادة المخاطر الأيضية لدى بعض النساء المصابات بمتلازمة تكيس المبايض الأيضي حتى عند عدم وجود سمنة واضحة.",
+                    "قد يساعد اتباع نمط حياة صحي يتضمن التغذية المتوازنة والنشاط البدني المنتظم، على تحسين حساسية الجسم للإنسولين لدى بعض النساء المصابات بمتلازمة تكيس المبايض الأيضي.",
+                    "هل يمكن أن ترتبط متلازمة تكيس المبايض الأيضي بزيادة خطر الإصابة باضطرابات أيضية مثل ارتفاع سكر الدم واضطراب مستويات الدهون؟"
+                ],
+                options: [
+                    ["لا", "نعم"],
+                    ["صحيح", "خطأ"],
+                    ["خطأ", "صحيح"],
+                    ["صحيح", "خطأ"],
+                    ["لا", "نعم"]
+                ]
+            }
+        };
 
         async function loadAllUsers() {
             const tbody = document.getElementById('usersTableBody');
@@ -176,7 +296,7 @@
                     allUsers.push({ id: doc.id, ...doc.data() });
                 });
                 allUsers.sort((a, b) => (a.fullName || "").localeCompare(b.fullName || "", "ar"));
-                document.getElementById('statsPill').innerText = `إجمالي الطلاب: ${allUsers.length}`;
+                document.getElementById('statsPill').innerText = `إجمالي المستخدمين: ${allUsers.length}`;
                 renderTable(allUsers);
             } catch (e) {
                 console.error(e);
@@ -196,7 +316,7 @@
         function renderTable(users) {
             const tbody = document.getElementById('usersTableBody');
             if (!users.length) {
-                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">لا يوجد طلاب مسجلون بعد.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">لا يوجد مستخدمون مسجلون بعد.</td></tr>';
                 return;
             }
             let html = "";
@@ -216,7 +336,7 @@
                     <td>${completedCount} / 6</td>
                     <td>${calcTotalScore(u)}</td>
                     <td>${dateUpd}</td>
-                    <td><button class="detail-btn" onclick="showUserDetails('${u.id}')">عرض الإجابات</button></td>
+                    <td><button class="detail-btn" onclick="showUserDetails('${u.id}')">عرض كل الإجابات</button></td>
                 </tr>`;
             });
             tbody.innerHTML = html;
@@ -228,40 +348,64 @@
             renderTable(filtered);
         };
 
+        // ✅ عرض كل إجابات المستخدم بالتفصيل (استبيان + قبلي + بعدي)
         window.showUserDetails = function(docId) {
             const u = allUsers.find(x => x.id === docId);
             if (!u) return;
 
             let html = `<h2><i class="fas fa-user-graduate"></i> ${u.fullName || u.id}</h2>
-                <p><strong>معرّف المستند:</strong> ${u.id}</p>
+                <p><strong>المعرّف:</strong> ${u.id}</p>
                 <p><strong>تاريخ التسجيل:</strong> ${u.createdAt || '-'}</p>`;
 
-            // الاستبيان الديموغرافي
+            // 1. إجابات الاستبيان الديموغرافي
             html += `<div class="detail-section-title"><i class="fas fa-clipboard-list"></i> إجابات الاستبيان الديموغرافي</div>`;
             const survey = u.surveyAnswers || {};
-            if (Object.keys(survey).length) {
-                Object.keys(survey).forEach(k => {
-                    const val = Array.isArray(survey[k]) ? survey[k].join(", ") : survey[k];
-                    html += `<div class="answer-row"><strong>${k}:</strong> ${val || 'لم يجب'}</div>`;
+            const surveyKeys = Object.keys(survey);
+            if (surveyKeys.length) {
+                surveyKeys.forEach(k => {
+                    const label = surveyQuestionsText[k] || k;
+                    let val = survey[k];
+                    if (Array.isArray(val)) val = val.join("، ");
+                    html += `<div class="answer-row"><strong>${label}:</strong> ${val || 'لم يجب'}</div>`;
                 });
             } else {
-                html += `<p style="color:#999;">لا توجد إجابات استبيان مسجلة.</p>`;
+                html += `<p style="color:#999;">لا توجد إجابات استبيان.</p>`;
             }
 
-            // الاختبارات القبلية والبعدية
+            // 2. إجابات الوحدات (قبلي وبعدي)
             const pre = u.preTests || {};
             const post = u.postTests || {};
             for (let i = 1; i <= 6; i++) {
+                const meta = unitsMeta[i];
                 if (pre[i] || post[i]) {
-                    html += `<div class="detail-section-title">${unitTitles[i-1]}</div>`;
+                    html += `<div class="detail-section-title">${meta.title}</div>`;
+
+                    // الاختبار القبلي
                     if (pre[i]) {
-                        html += `<div class="answer-row"><strong>الاختبار القبلي:</strong> ${pre[i].join(", ")}</div>`;
+                        html += `<div style="font-weight:700; color:var(--primary); margin-top:10px;">📝 إجابات الاختبار القبلي:</div>`;
+                        pre[i].forEach((ansIdx, qIdx) => {
+                            const qText = meta.questions[qIdx] || `سؤال ${qIdx + 1}`;
+                            const optText = meta.options[qIdx] && meta.options[qIdx][ansIdx] !== undefined
+                                ? meta.options[qIdx][ansIdx] : `خيار رقم ${ansIdx + 1}`;
+                            html += `<div class="answer-row"><strong>${qIdx+1}. ${qText}</strong><br>
+                                <span style="color:#5b178a;">➡️ الإجابة: ${optText}</span></div>`;
+                        });
                     }
+
+                    // الاختبار البعدي
                     if (post[i]) {
-                        html += `<div class="answer-row correct">
-                            <strong>الاختبار البعدي:</strong> ${post[i].score} من ${post[i].total}<br>
-                            <span style="font-size:0.9em;">الإجابات: ${post[i].answers.join(", ")}</span>
+                        html += `<div style="font-weight:700; color:var(--primary); margin-top:10px;">
+                            ✅ إجابات الاختبار البعدي (النتيجة: ${post[i].score} / ${post[i].total}):
                         </div>`;
+                        (post[i].answers || []).forEach((ansIdx, qIdx) => {
+                            const qText = meta.questions[qIdx] || `سؤال ${qIdx + 1}`;
+                            const optText = meta.options[qIdx] && meta.options[qIdx][ansIdx] !== undefined
+                                ? meta.options[qIdx][ansIdx] : `خيار رقم ${ansIdx + 1}`;
+                            html += `<div class="answer-row">
+                                <strong>${qIdx+1}. ${qText}</strong><br>
+                                <span style="color:#5b178a;">➡️ إجابة الطالب: ${optText}</span>
+                            </div>`;
+                        });
                     }
                 }
             }
@@ -274,28 +418,110 @@
             document.getElementById('detailModal').style.display = 'none';
         };
 
+        // ✅ تصدير CSV شامل لكل المستخدمين وكل الإجابات (استبيان + قبلي + بعدي)
         window.exportCSV = function() {
             if (!allUsers.length) { alert("لا توجد بيانات للتصدير."); return; }
-            let rows = [
-                ["الاسم الثلاثي", "تاريخ التسجيل", "الاستبيان مكتمل", "الوحدات المكتملة", "النتيجة النهائية", "آخر تحديث", "الإجابات القبلية", "الإجابات البعدية"]
+
+            const headers = ["#", "الاسم الثلاثي", "تاريخ التسجيل", "الاستبيان مكتمل",
+                ...Object.values(surveyQuestionsText),
+                ...Array.from({length: 6}, (_, i) => `القبلي - الوحدة ${i+1} (الإجابات)`),
+                ...Array.from({length: 6}, (_, i) => `البعدي - الوحدة ${i+1} (النتيجة)`),
+                ...Array.from({length: 6}, (_, i) => `البعدي - الوحدة ${i+1} (الإجابات)`),
+                "آخر تحديث"
             ];
-            allUsers.forEach(u => {
+
+            const rows = [headers];
+
+            allUsers.forEach((u, idx) => {
+                const survey = u.surveyAnswers || {};
+                const surveyVals = Object.keys(surveyQuestionsText).map(k => {
+                    let v = survey[k];
+                    if (Array.isArray(v)) return v.join(" | ");
+                    return v !== undefined ? v : "";
+                });
+
+                const preVals = [];
+                const postScores = [];
+                const postAnswers = [];
+                const pre = u.preTests || {};
+                const post = u.postTests || {};
+
+                for (let i = 1; i <= 6; i++) {
+                    preVals.push(pre[i] ? pre[i].join(" | ") : "");
+                    postScores.push(post[i] ? `${post[i].score}/${post[i].total}` : "");
+                    postAnswers.push(post[i] ? (post[i].answers || []).join(" | ") : "");
+                }
+
                 rows.push([
+                    idx + 1,
                     u.fullName || u.id,
                     u.createdAt || "",
                     u.surveyDone === 'true' ? "نعم" : "لا",
-                    (u.pmos_completed || []).length + "/6",
-                    calcTotalScore(u),
-                    u.lastUpdate || "",
-                    JSON.stringify(u.preTests || {}),
-                    JSON.stringify(u.postTests || {})
+                    ...surveyVals,
+                    ...preVals,
+                    ...postScores,
+                    ...postAnswers,
+                    u.lastUpdate || ""
                 ]);
             });
-            const csvContent = "\uFEFF" + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+
+            const csvContent = "\uFEFF" + rows.map(r =>
+                r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")
+            ).join("\n");
+
             const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
-            link.download = `NURSEED_Students_${new Date().toISOString().slice(0,10)}.csv`;
+            link.download = `NURSEED_All_Students_${new Date().toISOString().slice(0,10)}.csv`;
+            link.click();
+        };
+
+        // ✅ تصدير تقرير نصي مفصل لكل المستخدمين
+        window.exportDetailedTXT = function() {
+            if (!allUsers.length) { alert("لا توجد بيانات للتصدير."); return; }
+            let txt = "========================================\n";
+            txt += "تقرير مفصل لبيانات الطلاب - منصة NURSEED\n";
+            txt += "تاريخ التقرير: " + new Date().toLocaleString('ar-IQ') + "\n";
+            txt += "========================================\n\n";
+
+            allUsers.forEach((u, idx) => {
+                txt += `\n----- [${idx + 1}] ${u.fullName || u.id} -----\n`;
+                txt += `المعرّف: ${u.id}\n`;
+                txt += `تاريخ التسجيل: ${u.createdAt || '-'}\n`;
+                txt += `الاستبيان مكتمل: ${u.surveyDone === 'true' ? 'نعم' : 'لا'}\n`;
+
+                // الاستبيان
+                const survey = u.surveyAnswers || {};
+                txt += `\n[الاستبيان الديموغرافي]:\n`;
+                Object.keys(surveyQuestionsText).forEach(k => {
+                    let v = survey[k];
+                    if (Array.isArray(v)) v = v.join("، ");
+                    txt += `  ${surveyQuestionsText[k]}: ${v || 'لم يجب'}\n`;
+                });
+
+                // الوحدات
+                const pre = u.preTests || {};
+                const post = u.postTests || {};
+                for (let i = 1; i <= 6; i++) {
+                    const meta = unitsMeta[i];
+                    if (pre[i] || post[i]) {
+                        txt += `\n[${meta.title}]:\n`;
+                        if (pre[i]) {
+                            txt += `  الاختبار القبلي: ${pre[i].join(" | ")}\n`;
+                        }
+                        if (post[i]) {
+                            txt += `  الاختبار البعدي: النتيجة ${post[i].score}/${post[i].total}\n`;
+                            txt += `  الإجابات: ${(post[i].answers || []).join(" | ")}\n`;
+                        }
+                    }
+                }
+                txt += `\n`;
+            });
+
+            const blob = new Blob([txt], { type: "text/plain;charset=utf-8;" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `NURSEED_Detailed_Report_${new Date().toISOString().slice(0,10)}.txt`;
             link.click();
         };
 
