@@ -18,7 +18,7 @@
             flex-wrap: wrap; gap: 15px; margin-bottom: 22px;
             box-shadow: 0 8px 25px rgba(59,10,92,0.3);
         }
-        .admin-header h1 { font-size: 1.6em; display: flex; align-items: center; gap: 10px; }
+        .admin-header h1 { font-size: 1.5em; display: flex; align-items: center; gap: 10px; }
         .admin-header .stats-pill {
             background: rgba(255,255,255,0.15); padding: 8px 18px;
             border-radius: 50px; font-weight: 700; font-size: 0.95em;
@@ -27,13 +27,17 @@
             display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; align-items: center;
         }
         .toolbar input[type="text"] {
-            flex: 1; min-width: 220px; padding: 12px 16px; border-radius: 12px;
+            flex: 1; min-width: 200px; padding: 12px 16px; border-radius: 12px;
             border: 2px solid #d7bde2; font-size: 1em; outline: none;
         }
         .toolbar input:focus { border-color: var(--primary); }
+        .toolbar select {
+            padding: 12px 16px; border-radius: 12px; border: 2px solid #d7bde2;
+            font-size: 0.95em; font-weight: 700; background: #fff; cursor: pointer;
+        }
         .toolbar button {
-            padding: 12px 22px; border-radius: 12px; border: none; cursor: pointer;
-            font-weight: 700; font-size: 0.95em; display: inline-flex; align-items: center; gap: 8px;
+            padding: 12px 20px; border-radius: 12px; border: none; cursor: pointer;
+            font-weight: 700; font-size: 0.92em; display: inline-flex; align-items: center; gap: 8px;
         }
         .btn-refresh { background: var(--primary); color: #fff; }
         .btn-export { background: #2e7d32; color: #fff; }
@@ -43,11 +47,11 @@
             box-shadow: var(--shadow); overflow-x: auto;
         }
         table.admin-table {
-            width: 100%; border-collapse: collapse; min-width: 900px;
+            width: 100%; border-collapse: collapse; min-width: 1100px;
         }
         table.admin-table th, table.admin-table td {
             padding: 12px 14px; text-align: right; border-bottom: 1px solid #f0e6f7;
-            font-size: 0.93em;
+            font-size: 0.92em;
         }
         table.admin-table th {
             background: linear-gradient(135deg, #4a148c, #7b1fa2);
@@ -56,12 +60,22 @@
         table.admin-table tr:hover td { background: #faf5ff; }
         .status-done { color: #2e7d32; font-weight: 700; }
         .status-pending { color: #c62828; font-weight: 700; }
+        .status-watch { color: #1565c0; font-weight: 700; }
         .detail-btn {
             background: #ede0f7; color: var(--primary-dark); border: none;
             padding: 6px 14px; border-radius: 50px; cursor: pointer;
             font-weight: 700; font-size: 0.85em;
         }
         .detail-btn:hover { background: var(--primary); color: #fff; }
+
+        /* شارات حالة الفيديو */
+        .video-badge {
+            display: inline-block; padding: 3px 10px; border-radius: 50px;
+            font-size: 0.82em; font-weight: 700;
+        }
+        .vb-yes { background: #e8f5e9; color: #2e7d32; }
+        .vb-no { background: #ffebee; color: #c62828; }
+        .vb-watch { background: #e3f2fd; color: #1565c0; }
 
         /* نافذة التفاصيل */
         .modal-detail {
@@ -70,7 +84,7 @@
             padding: 25px; overflow-y: auto; backdrop-filter: blur(4px);
         }
         .detail-box {
-            background: #fff; border-radius: 22px; max-width: 950px; width: 100%;
+            background: #fff; border-radius: 22px; max-width: 1000px; width: 100%;
             padding: 28px; border: 3px solid var(--primary-light);
             margin-top: 20px; margin-bottom: 20px; position: relative;
         }
@@ -79,6 +93,14 @@
             cursor: pointer; color: #999;
         }
         .detail-box h2 { color: var(--primary-dark); margin-bottom: 15px; }
+        .detail-info-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px; margin-bottom: 15px;
+        }
+        .detail-info-item {
+            background: #faf5ff; border-radius: 12px; padding: 12px 15px;
+            border: 1px solid #e1bee7; font-size: 0.92em;
+        }
         .detail-section-title {
             background: linear-gradient(135deg, #4a148c, #7b1fa2);
             color: #fff; padding: 8px 18px; border-radius: 50px;
@@ -90,11 +112,21 @@
         }
         .answer-row.correct { border-right-color: #2e7d32; background: #f1f8e9; }
         .answer-row.wrong { border-right-color: #c62828; background: #ffebee; }
+        .unit-status-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 12px; margin: 12px 0;
+        }
+        .unit-status-card {
+            background: #faf5ff; border-radius: 14px; padding: 14px;
+            border: 2px solid #e1bee7;
+        }
+        .unit-status-card h4 { color: var(--primary-dark); margin-bottom: 6px; font-size: 0.95em; }
+        .unit-status-card p { font-size: 0.85em; margin-bottom: 4px; color: var(--text-light); }
     </style>
 </head>
 <body>
 
-    <div style="padding: 25px; max-width: 1400px; margin: auto;">
+    <div style="padding: 25px; max-width: 1450px; margin: auto;">
 
         <div class="admin-header">
             <h1><i class="fas fa-user-shield"></i> لوحة تحكم المدير - NURSEED</h1>
@@ -103,14 +135,19 @@
 
         <div class="toolbar">
             <input type="text" id="searchInput" placeholder="🔍 ابحث باسم الطالب..." oninput="filterTable()">
+            <select id="sortSelect" onchange="filterTable()">
+                <option value="newest">🕒 الأحدث أولاً (الأحدث تسجيلاً)</option>
+                <option value="oldest">📅 الأقدم أولاً</option>
+                <option value="name">🔤 أبجدي بالاسم</option>
+            </select>
             <button class="btn-refresh" onclick="loadAllUsers()">
                 <i class="fas fa-sync-alt"></i> تحديث البيانات
             </button>
             <button class="btn-export" onclick="exportCSV()">
-                <i class="fas fa-file-csv"></i> تصدير كل الإجابات (CSV)
+                <i class="fas fa-file-csv"></i> تصدير CSV شامل
             </button>
             <button class="btn-export-all" onclick="exportDetailedTXT()">
-                <i class="fas fa-file-alt"></i> تصدير تقرير مفصل (TXT)
+                <i class="fas fa-file-alt"></i> تقرير TXT مفصل
             </button>
         </div>
 
@@ -120,22 +157,22 @@
                     <tr>
                         <th>#</th>
                         <th>الاسم الثلاثي</th>
-                        <th>تاريخ التسجيل</th>
+                        <th>تاريخ التسجيل (الدخول)</th>
                         <th>الاستبيان</th>
                         <th>الوحدات المكتملة</th>
+                        <th>مشاهدة الفيديو</th>
                         <th>النتيجة النهائية</th>
                         <th>آخر تحديث</th>
                         <th>التفاصيل</th>
                     </tr>
                 </thead>
                 <tbody id="usersTableBody">
-                    <tr><td colspan="8" style="text-align:center;">جاري التحميل...</td></tr>
+                    <tr><td colspan="9" style="text-align:center;">جاري التحميل...</td></tr>
                 </tbody>
             </table>
         </div>
     </div>
 
-    <!-- نافذة التفاصيل -->
     <div id="detailModal" class="modal-detail">
         <div class="detail-box">
             <span class="close-detail" onclick="closeDetail()">&times;</span>
@@ -161,28 +198,15 @@
 
         let allUsers = [];
 
-        // نصوص الأسئلة الكاملة للاستبيان الديموغرافي
         const surveyQuestionsText = {
-            q1: "1. العمر (سنة)",
-            q2: "2. المستوى التعليمي",
-            q3: "3. التخصص الدراسي أو المهني",
-            q4: "4. الحالة الاجتماعية",
-            q5: "5. الحالة الاقتصادية",
-            q6: "6. السكن",
-            q7: "7. مدة الدورة الشهرية",
-            q8: "8. هل الدورة منتظمة؟",
-            q9: "9. مدة نزيف الدورة",
-            q10: "10. عدد مرات الحمل",
-            q11: "11. عدد مرات الإجهاض",
-            q12: "12. استخدام موانع الحمل الهرمونية",
-            q12b: "نوع مانع الحمل المستخدم",
-            q13: "13. تاريخ عائلي للإصابة",
-            q14: "14. تشخيص سابق من طبيب",
-            q15: "15. سمعت من قبل عن المتلازمة",
-            q16: "16. مصدر المعلومات"
+            q1: "1. العمر (سنة)", q2: "2. المستوى التعليمي", q3: "3. التخصص الدراسي أو المهني",
+            q4: "4. الحالة الاجتماعية", q5: "5. الحالة الاقتصادية", q6: "6. السكن",
+            q7: "7. مدة الدورة الشهرية", q8: "8. هل الدورة منتظمة؟", q9: "9. مدة نزيف الدورة",
+            q10: "10. عدد مرات الحمل", q11: "11. عدد مرات الإجهاض", q12: "12. استخدام موانع الحمل الهرمونية",
+            q12b: "نوع مانع الحمل المستخدم", q13: "13. تاريخ عائلي للإصابة", q14: "14. تشخيص سابق من طبيب",
+            q15: "15. سمعت من قبل عن المتلازمة", q16: "16. مصدر المعلومات"
         };
 
-        // بيانات الوحدات والأسئلة (لتحويل الأرقام إلى نص واضح)
         const unitsMeta = {
             1: {
                 title: "الوحدة 1: المعرفة العامة",
@@ -259,12 +283,8 @@
                 ],
                 options: [
                     ["لا", "في بعض الأحيان", "نعم"],
-                    ["خطأ", "صحيح"],
-                    ["خطأ", "صحيح"],
-                    ["خطأ", "صحيح"],
-                    ["صحيح", "خطأ"],
-                    ["خطأ", "صحيح"],
-                    ["صحيح", "خطأ"]
+                    ["خطأ", "صحيح"], ["خطأ", "صحيح"], ["خطأ", "صحيح"],
+                    ["صحيح", "خطأ"], ["خطأ", "صحيح"], ["صحيح", "خطأ"]
                 ]
             },
             6: {
@@ -277,30 +297,25 @@
                     "هل يمكن أن ترتبط متلازمة تكيس المبايض الأيضي بزيادة خطر الإصابة باضطرابات أيضية مثل ارتفاع سكر الدم واضطراب مستويات الدهون؟"
                 ],
                 options: [
-                    ["لا", "نعم"],
-                    ["صحيح", "خطأ"],
-                    ["خطأ", "صحيح"],
-                    ["صحيح", "خطأ"],
-                    ["لا", "نعم"]
+                    ["لا", "نعم"], ["صحيح", "خطأ"], ["خطأ", "صحيح"], ["صحيح", "خطأ"], ["لا", "نعم"]
                 ]
             }
         };
 
         async function loadAllUsers() {
             const tbody = document.getElementById('usersTableBody');
-            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">جاري التحميل من Firebase...</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">جاري التحميل من Firebase...</td></tr>';
             try {
                 const querySnapshot = await getDocs(collection(db, "nurseed_accounts"));
                 allUsers = [];
                 querySnapshot.forEach((doc) => {
                     allUsers.push({ id: doc.id, ...doc.data() });
                 });
-                allUsers.sort((a, b) => (a.fullName || "").localeCompare(b.fullName || "", "ar"));
                 document.getElementById('statsPill').innerText = `إجمالي المستخدمين: ${allUsers.length}`;
-                renderTable(allUsers);
+                filterTable();
             } catch (e) {
                 console.error(e);
-                tbody.innerHTML = `<tr><td colspan="8" style="color:red; text-align:center;">خطأ في جلب البيانات: ${e.message}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" style="color:red; text-align:center;">خطأ في جلب البيانات: ${e.message}</td></tr>`;
             }
         }
 
@@ -313,10 +328,19 @@
             return total ? `${score} / ${total}` : "-";
         }
 
+        function getVideoStatusSummary(user) {
+            const vw = user.videoWatched || {};
+            const completed = (user.pmos_completed || []).length;
+            const watchedCount = Object.values(vw).filter(v => v === 'completed').length;
+            if (completed === 0 && watchedCount === 0) return `<span class="video-badge vb-no">لم يبدأ</span>`;
+            if (watchedCount === 6) return `<span class="video-badge vb-yes">✅ 6/6 مكتمل</span>`;
+            return `<span class="video-badge vb-watch">${watchedCount}/6 تمت المشاهدة</span>`;
+        }
+
         function renderTable(users) {
             const tbody = document.getElementById('usersTableBody');
             if (!users.length) {
-                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">لا يوجد مستخدمون مسجلون بعد.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">لا يوجد مستخدمون مسجلون بعد.</td></tr>';
                 return;
             }
             let html = "";
@@ -325,7 +349,7 @@
                 const surveyStatus = u.surveyDone === 'true'
                     ? '<span class="status-done">✅ مكتمل</span>'
                     : '<span class="status-pending">❌ غير مكتمل</span>';
-                const dateReg = u.createdAt ? new Date(u.createdAt).toLocaleDateString('ar-IQ') : "-";
+                const dateReg = u.createdAt ? new Date(u.createdAt).toLocaleString('ar-IQ') : "-";
                 const dateUpd = u.lastUpdate ? new Date(u.lastUpdate).toLocaleString('ar-IQ') : "-";
 
                 html += `<tr>
@@ -334,9 +358,10 @@
                     <td>${dateReg}</td>
                     <td>${surveyStatus}</td>
                     <td>${completedCount} / 6</td>
+                    <td>${getVideoStatusSummary(u)}</td>
                     <td>${calcTotalScore(u)}</td>
                     <td>${dateUpd}</td>
-                    <td><button class="detail-btn" onclick="showUserDetails('${u.id}')">عرض كل الإجابات</button></td>
+                    <td><button class="detail-btn" onclick="showUserDetails('${u.id}')">عرض كل التفاصيل</button></td>
                 </tr>`;
             });
             tbody.innerHTML = html;
@@ -344,20 +369,65 @@
 
         window.filterTable = function() {
             const q = document.getElementById('searchInput').value.trim().toLowerCase();
-            const filtered = allUsers.filter(u => (u.fullName || u.id).toLowerCase().includes(q));
+            const sortBy = document.getElementById('sortSelect').value;
+
+            let filtered = allUsers.filter(u => (u.fullName || u.id).toLowerCase().includes(q));
+
+            if (sortBy === 'newest') {
+                filtered.sort((a, b) => {
+                    const da = new Date(a.lastUpdate || a.createdAt || 0).getTime();
+                    const db = new Date(b.lastUpdate || b.createdAt || 0).getTime();
+                    return db - da;
+                });
+            } else if (sortBy === 'oldest') {
+                filtered.sort((a, b) => {
+                    const da = new Date(a.createdAt || 0).getTime();
+                    const db = new Date(b.createdAt || 0).getTime();
+                    return da - db;
+                });
+            } else if (sortBy === 'name') {
+                filtered.sort((a, b) => (a.fullName || "").localeCompare(b.fullName || "", "ar"));
+            }
+
             renderTable(filtered);
         };
 
-        // ✅ عرض كل إجابات المستخدم بالتفصيل (استبيان + قبلي + بعدي)
         window.showUserDetails = function(docId) {
             const u = allUsers.find(x => x.id === docId);
             if (!u) return;
 
             let html = `<h2><i class="fas fa-user-graduate"></i> ${u.fullName || u.id}</h2>
-                <p><strong>المعرّف:</strong> ${u.id}</p>
-                <p><strong>تاريخ التسجيل:</strong> ${u.createdAt || '-'}</p>`;
+                <div class="detail-info-grid">
+                    <div class="detail-info-item"><strong>المعرّف:</strong><br>${u.id}</div>
+                    <div class="detail-info-item"><strong>تاريخ الدخول والتسجيل:</strong><br>${u.createdAt ? new Date(u.createdAt).toLocaleString('ar-IQ') : '-'}</div>
+                    <div class="detail-info-item"><strong>آخر تحديث:</strong><br>${u.lastUpdate ? new Date(u.lastUpdate).toLocaleString('ar-IQ') : '-'}</div>
+                    <div class="detail-info-item"><strong>حالة الاستبيان:</strong><br>${u.surveyDone === 'true' ? '✅ مكتمل' : '❌ غير مكتمل'}</div>
+                </div>`;
 
-            // 1. إجابات الاستبيان الديموغرافي
+            // حالة الوحدات والفيديوهات
+            html += `<div class="detail-section-title"><i class="fas fa-video"></i> حالة مشاهدة الفيديوهات والوحدات</div>
+                <div class="unit-status-grid">`;
+            const vw = u.videoWatched || {};
+            const pre = u.preTests || {};
+            const post = u.postTests || {};
+            for (let i = 1; i <= 6; i++) {
+                const meta = unitsMeta[i];
+                let vStatus = "لم يفتح";
+                let vIcon = "⏳";
+                let vClass = "status-pending";
+                if (vw[i] === 'completed') { vStatus = "شاهد الفيديو كاملاً"; vIcon = "✅"; vClass = "status-done"; }
+                else if (vw[i] === 'watching') { vStatus = "يشاهد حالياً"; vIcon = "👁️"; vClass = "status-watch"; }
+
+                html += `<div class="unit-status-card">
+                    <h4>${meta.title}</h4>
+                    <p>الفيديو: <span class="${vClass}">${vIcon} ${vStatus}</span></p>
+                    <p>الاختبار القبلي: ${pre[i] ? '✅ مكتمل' : '❌ لم يجب'}</p>
+                    <p>الاختبار البعدي: ${post[i] ? `✅ ${post[i].score}/${post[i].total}` : '❌ لم يجب'}</p>
+                </div>`;
+            }
+            html += `</div>`;
+
+            // إجابات الاستبيان الديموغرافي
             html += `<div class="detail-section-title"><i class="fas fa-clipboard-list"></i> إجابات الاستبيان الديموغرافي</div>`;
             const survey = u.surveyAnswers || {};
             const surveyKeys = Object.keys(survey);
@@ -372,15 +442,12 @@
                 html += `<p style="color:#999;">لا توجد إجابات استبيان.</p>`;
             }
 
-            // 2. إجابات الوحدات (قبلي وبعدي)
-            const pre = u.preTests || {};
-            const post = u.postTests || {};
+            // إجابات الوحدات القبلية والبعدية
             for (let i = 1; i <= 6; i++) {
                 const meta = unitsMeta[i];
                 if (pre[i] || post[i]) {
                     html += `<div class="detail-section-title">${meta.title}</div>`;
 
-                    // الاختبار القبلي
                     if (pre[i]) {
                         html += `<div style="font-weight:700; color:var(--primary); margin-top:10px;">📝 إجابات الاختبار القبلي:</div>`;
                         pre[i].forEach((ansIdx, qIdx) => {
@@ -392,7 +459,6 @@
                         });
                     }
 
-                    // الاختبار البعدي
                     if (post[i]) {
                         html += `<div style="font-weight:700; color:var(--primary); margin-top:10px;">
                             ✅ إجابات الاختبار البعدي (النتيجة: ${post[i].score} / ${post[i].total}):
@@ -418,12 +484,12 @@
             document.getElementById('detailModal').style.display = 'none';
         };
 
-        // ✅ تصدير CSV شامل لكل المستخدمين وكل الإجابات (استبيان + قبلي + بعدي)
         window.exportCSV = function() {
             if (!allUsers.length) { alert("لا توجد بيانات للتصدير."); return; }
 
-            const headers = ["#", "الاسم الثلاثي", "تاريخ التسجيل", "الاستبيان مكتمل",
+            const headers = ["#", "الاسم الثلاثي", "تاريخ الدخول والتسجيل", "الاستبيان مكتمل",
                 ...Object.values(surveyQuestionsText),
+                ...Array.from({length: 6}, (_, i) => `حالة فيديو الوحدة ${i+1}`),
                 ...Array.from({length: 6}, (_, i) => `القبلي - الوحدة ${i+1} (الإجابات)`),
                 ...Array.from({length: 6}, (_, i) => `البعدي - الوحدة ${i+1} (النتيجة)`),
                 ...Array.from({length: 6}, (_, i) => `البعدي - الوحدة ${i+1} (الإجابات)`),
@@ -440,28 +506,27 @@
                     return v !== undefined ? v : "";
                 });
 
-                const preVals = [];
-                const postScores = [];
-                const postAnswers = [];
-                const pre = u.preTests || {};
-                const post = u.postTests || {};
+                const preVals = [], postScores = [], postAnswers = [], videoStatus = [];
+                const pre = u.preTests || {}, post = u.postTests || {}, vw = u.videoWatched || {};
 
                 for (let i = 1; i <= 6; i++) {
                     preVals.push(pre[i] ? pre[i].join(" | ") : "");
                     postScores.push(post[i] ? `${post[i].score}/${post[i].total}` : "");
                     postAnswers.push(post[i] ? (post[i].answers || []).join(" | ") : "");
+                    videoStatus.push(vw[i] === 'completed' ? "شاهد كاملاً" : vw[i] === 'watching' ? "يشاهد حالياً" : "لم يشاهد");
                 }
 
                 rows.push([
                     idx + 1,
                     u.fullName || u.id,
-                    u.createdAt || "",
+                    u.createdAt ? new Date(u.createdAt).toLocaleString('ar-IQ') : "",
                     u.surveyDone === 'true' ? "نعم" : "لا",
                     ...surveyVals,
+                    ...videoStatus,
                     ...preVals,
                     ...postScores,
                     ...postAnswers,
-                    u.lastUpdate || ""
+                    u.lastUpdate ? new Date(u.lastUpdate).toLocaleString('ar-IQ') : ""
                 ]);
             });
 
@@ -476,7 +541,6 @@
             link.click();
         };
 
-        // ✅ تصدير تقرير نصي مفصل لكل المستخدمين
         window.exportDetailedTXT = function() {
             if (!allUsers.length) { alert("لا توجد بيانات للتصدير."); return; }
             let txt = "========================================\n";
@@ -487,10 +551,10 @@
             allUsers.forEach((u, idx) => {
                 txt += `\n----- [${idx + 1}] ${u.fullName || u.id} -----\n`;
                 txt += `المعرّف: ${u.id}\n`;
-                txt += `تاريخ التسجيل: ${u.createdAt || '-'}\n`;
+                txt += `تاريخ التسجيل: ${u.createdAt ? new Date(u.createdAt).toLocaleString('ar-IQ') : '-'}\n`;
+                txt += `آخر تحديث: ${u.lastUpdate ? new Date(u.lastUpdate).toLocaleString('ar-IQ') : '-'}\n`;
                 txt += `الاستبيان مكتمل: ${u.surveyDone === 'true' ? 'نعم' : 'لا'}\n`;
 
-                // الاستبيان
                 const survey = u.surveyAnswers || {};
                 txt += `\n[الاستبيان الديموغرافي]:\n`;
                 Object.keys(surveyQuestionsText).forEach(k => {
@@ -499,20 +563,16 @@
                     txt += `  ${surveyQuestionsText[k]}: ${v || 'لم يجب'}\n`;
                 });
 
-                // الوحدات
-                const pre = u.preTests || {};
-                const post = u.postTests || {};
+                const vw = u.videoWatched || {};
+                const pre = u.preTests || {}, post = u.postTests || {};
                 for (let i = 1; i <= 6; i++) {
                     const meta = unitsMeta[i];
-                    if (pre[i] || post[i]) {
-                        txt += `\n[${meta.title}]:\n`;
-                        if (pre[i]) {
-                            txt += `  الاختبار القبلي: ${pre[i].join(" | ")}\n`;
-                        }
-                        if (post[i]) {
-                            txt += `  الاختبار البعدي: النتيجة ${post[i].score}/${post[i].total}\n`;
-                            txt += `  الإجابات: ${(post[i].answers || []).join(" | ")}\n`;
-                        }
+                    txt += `\n[${meta.title}]:\n`;
+                    txt += `  حالة الفيديو: ${vw[i] === 'completed' ? 'شاهد كاملاً' : vw[i] === 'watching' ? 'يشاهد حالياً' : 'لم يشاهد'}\n`;
+                    if (pre[i]) txt += `  الاختبار القبلي: ${pre[i].join(" | ")}\n`;
+                    if (post[i]) {
+                        txt += `  الاختبار البعدي: النتيجة ${post[i].score}/${post[i].total}\n`;
+                        txt += `  الإجابات: ${(post[i].answers || []).join(" | ")}\n`;
                     }
                 }
                 txt += `\n`;
